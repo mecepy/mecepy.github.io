@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090c" />
+  <title>Media społecznościowe — MECEPY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <div class="utility-bar">
+    <a href="index.html" class="back-link">
+      <span>←</span>
+      <span data-pl="Strona główna" data-en="Home">Strona główna</span>
+    </a>
+    <div class="lang-switcher" aria-label="Wybór języka">
+      <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+      <span>/</span>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="site-header">
+      <h1 class="site-title" data-pl="MEDIA SPOŁECZNOŚCIOWE" data-en="SOCIAL MEDIA">MEDIA SPOŁECZNOŚCIOWE</h1>
+      <p class="site-subtitle" data-pl="Wszystkie moje aktywne profile i miejsca do kontaktu." data-en="All my active profiles and ways to reach me.">Wszystkie moje aktywne profile i miejsca do kontaktu.</p>
+    </header>
+
+    <main class="panel">
+      <h2 class="panel-label" data-pl="Profile i linki" data-en="Profiles & links">Profile i linki</h2>
+
+      <div class="social-grid">
+        <!-- GITHUB (już podpięty pod Twoje konto) -->
+        <a href="https://github.com/mecepy" target="_blank" rel="noopener noreferrer" class="social-item">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            </span>
+            <div>
+              <div class="social-name">GitHub</div>
+              <div class="social-handle">@mecepy</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Otwórz ↗" data-en="Open ↗">Otwórz ↗</span>
+        </a>
+
+        <!-- DISCORD (kliknięcie kopiuje nazwę użytkownika do schowka) -->
+        <button type="button" class="social-item" data-copy="mecepyx">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><path d="M9 12h.01M15 12h.01"/><path d="M7.5 7.5c3.5-1 5.5-1 9 0"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/><path d="M15.5 17c0 1 1.5 3 2 3 1.5 0 2.8-1.7 3-3 0-4.5-1.2-8-3-10.5-1.5-1-3-1.3-4-1.5l-1 2.3"/><path d="M8.5 17c0 1-1.5 3-2 3-1.5 0-2.8-1.7-3-3 0-4.5 1.2-8 3-10.5 1.5-1 3-1.3 4-1.5l1 2.3"/></svg>
+            </span>
+            <div>
+              <div class="social-name">Discord</div>
+              <div class="social-handle">mecepyx</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Kopiuj nick" data-en="Copy handle">Kopiuj nick</span>
+        </button>
+
+        <!-- INSTAGRAM (podmień link na swój) -->
+        <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="social-item">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/></svg>
+            </span>
+            <div>
+              <div class="social-name">Instagram</div>
+              <div class="social-handle">@twoj_nick</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Otwórz ↗" data-en="Open ↗">Otwórz ↗</span>
+        </a>
+
+        <!-- YOUTUBE (podmień link na swój) -->
+        <a href="https://youtube.com/" target="_blank" rel="noopener noreferrer" class="social-item">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            </span>
+            <div>
+              <div class="social-name">YouTube</div>
+              <div class="social-handle">@twoj_kanal</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Otwórz ↗" data-en="Open ↗">Otwórz ↗</span>
+        </a>
+
+        <!-- TIKTOK / X / BEHANCE — przykład kolejnego linku -->
+        <a href="https://www.behance.net/" target="_blank" rel="noopener noreferrer" class="social-item">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+            </span>
+            <div>
+              <div class="social-name">Behance / ArtStation</div>
+              <div class="social-handle">@twoj_profil</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Otwórz ↗" data-en="Open ↗">Otwórz ↗</span>
+        </a>
+
+        <!-- E-MAIL (podmień na swój adres kontaktowy lub usuń ten blok) -->
+        <button type="button" class="social-item" data-copy="kontakt@twojadomena.pl">
+          <div class="social-left">
+            <span class="nav-card-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+            </span>
+            <div>
+              <div class="social-name">E-mail</div>
+              <div class="social-handle">kontakt@twojadomena.pl</div>
+            </div>
+          </div>
+          <span class="social-action" data-pl="Kopiuj adres" data-en="Copy email">Kopiuj adres</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span data-pl="© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych." data-en="© 2026 Mecepy • All rights reserved. Copying or using files, graphics, and content for commercial or marketing purposes is prohibited.">© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych.</span>
+    </div>
+  </footer>
+
+  <script src="skrypty.js" defer></script>
+</body>
+</html>
