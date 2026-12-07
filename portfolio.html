@@ -28,69 +28,35 @@
   <div class="page-wrap">
     <header class="site-header">
       <h1 class="site-title">PORTFOLIO</h1>
-      <p class="site-subtitle" data-pl="Grafiki i projekty wizualne — konkret bez nadęcia. Cięższe paczki wrzucam na Dysk Google." data-en="Graphics and visual projects — straight to the point. Larger bundles go on Google Drive.">Grafiki i projekty wizualne — konkret bez nadęcia. Cięższe paczki wrzucam na Dysk Google.</p>
+      <p class="site-subtitle" data-pl="Zakładka tymczasowo wyłączona." data-en="Section temporarily disabled.">Zakładka tymczasowo wyłączona.</p>
     </header>
 
-    <main class="panel">
-      <!-- FILTRY KATEGORII -->
-      <div class="filter-bar">
-        <button type="button" class="filter-btn active" data-filter="all" data-pl="Wszystkie" data-en="All">Wszystkie</button>
-        <button type="button" class="filter-btn" data-filter="grafika" data-pl="Grafika" data-en="Graphics">Grafika</button>
-        <button type="button" class="filter-btn" data-filter="ilustracja" data-pl="Ilustracja" data-en="Illustration">Ilustracja</button>
-        <button type="button" class="filter-btn" data-filter="foto" data-pl="Fotografia" data-en="Photography">Fotografia</button>
+    <main class="panel disabled-state">
+      <div class="disabled-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
       </div>
 
-      <!-- SIATKA PRAC — aby dodać nową pracę, skopiuj jeden blok <article> -->
-      <div class="portfolio-grid">
-        <!-- PRACA 1 -->
-        <article class="work-card" data-category="grafika">
-          <div class="work-thumb" data-caption="Projekt graficzny — 2026">
-            <!-- Zamień div poniżej na: <img src="prace/nazwa-pliku.jpg" alt="Tytuł pracy" loading="lazy" /> -->
-            <div class="work-placeholder" data-pl="Miejsce na grafikę (prace/projekt1.jpg)" data-en="Image slot (prace/projekt1.jpg)">Miejsce na grafikę (prace/projekt1.jpg)</div>
-          </div>
-          <div class="work-body">
-            <span class="work-cat" data-pl="Grafika" data-en="Graphics">Grafika</span>
-            <h3 class="work-title" data-pl="Projekt wizualny / grafika" data-en="Visual design / graphic">Projekt wizualny / grafika</h3>
-            <p class="work-desc" data-pl="Krótki opis co to jest i z jakiego testu lub pomysłu powstało." data-en="Short note on what it is and what idea or test it came from.">Krótki opis co to jest i z jakiego testu lub pomysłu powstało.</p>
-            <!-- Opcjonalny link do pełnej wersji na Dysku Google (usuń, jeśli niepotrzebny) -->
-            <a href="#" target="_blank" rel="noopener noreferrer" class="work-link" data-pl="Pełna paczka na Dysku Google ↗" data-en="Full bundle on Google Drive ↗">Pełna paczka na Dysku Google ↗</a>
-          </div>
-        </article>
+      <span class="nav-status-badge" data-pl="Status: OFF" data-en="Status: OFF">Status: OFF</span>
 
-        <!-- PRACA 2 -->
-        <article class="work-card" data-category="ilustracja">
-          <div class="work-thumb" data-caption="Ilustracja / eksperyment — 2026">
-            <div class="work-placeholder" data-pl="Miejsce na ilustrację (prace/projekt2.jpg)" data-en="Image slot (prace/projekt2.jpg)">Miejsce na ilustrację (prace/projekt2.jpg)</div>
-          </div>
-          <div class="work-body">
-            <span class="work-cat" data-pl="Ilustracja" data-en="Illustration">Ilustracja</span>
-            <h3 class="work-title" data-pl="Ilustracja z zajawki" data-en="Passion illustration">Ilustracja z zajawki</h3>
-            <p class="work-desc" data-pl="Luźny projekt robiony dla zabawy i testowania stylu." data-en="Casual piece made for fun and testing a style.">Luźny projekt robiony dla zabawy i testowania stylu.</p>
-          </div>
-        </article>
+      <h2 class="disabled-title" data-pl="Portfolio w przebudowie" data-en="Portfolio under construction">Portfolio w przebudowie</h2>
 
-        <!-- PRACA 3 -->
-        <article class="work-card" data-category="foto">
-          <div class="work-thumb" data-caption="Kadr / testy — 2026">
-            <div class="work-placeholder" data-pl="Miejsce na zdjęcie (prace/foto1.jpg)" data-en="Image slot (prace/foto1.jpg)">Miejsce na zdjęcie (prace/foto1.jpg)</div>
-          </div>
-          <div class="work-body">
-            <span class="work-cat" data-pl="Fotografia" data-en="Photography">Fotografia</span>
-            <h3 class="work-title" data-pl="Kadr / eksperyment wizualny" data-en="Shot / visual experiment">Kadr / eksperyment wizualny</h3>
-            <p class="work-desc" data-pl="Krótka notatka o ujęciu i klimacie kadru." data-en="Short note about the shot and mood.">Krótka notatka o ujęciu i klimacie kadru.</p>
-          </div>
-        </article>
+      <p class="disabled-desc" data-pl="Ta sekcja jest na razie wyłączona — szukam najlepszej formy na poukładanie i pokazanie moich prac. Do tego czasu wybrane rzeczy znajdziesz na moim Instagramie." data-en="This section is currently turned off while I figure out the best way to present my works. In the meantime, you can find selected pieces on my Instagram.">
+        Ta sekcja jest na razie wyłączona — szukam najlepszej formy na poukładanie i pokazanie moich prac. Do tego czasu wybrane rzeczy znajdziesz na moim Instagramie.
+      </p>
+
+      <div class="disabled-actions">
+        <a href="index.html" class="btn-ghost">
+          <span>←</span>
+          <span data-pl="Wróć na stronę główną" data-en="Back to home">Wróć na stronę główną</span>
+        </a>
+        <a href="https://www.instagram.com/cepi_mecepi/" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+          <span data-pl="Instagram (@cepi_mecepi) ↗" data-en="Instagram (@cepi_mecepi) ↗">Instagram (@cepi_mecepi) ↗</span>
+        </a>
       </div>
     </main>
-  </div>
-
-  <!-- PEŁNOEKRANOWY PODGLĄD PRAC (LIGHTBOX) -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Zamknij">✕</button>
-    <div class="lightbox-inner">
-      <img id="lightboxImg" src="" alt="" />
-      <div class="lightbox-caption" id="lightboxCaption"></div>
-    </div>
   </div>
 
   <footer class="site-footer">
