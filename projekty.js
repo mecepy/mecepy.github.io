@@ -14,7 +14,7 @@ window.PROJEKTY = [
     nazwaEN: 'Tools',
     ikona: 'tools',
     link: 'https://mecepy.github.io/Narzedzia/',
-    aktywny: false // Zmień na true, gdy stworzysz repozytorium Narzedzia
+    aktywny: true // Zmień na true, gdy stworzysz repozytorium Narzedzia
   },
   {
     nazwaPL: 'Wkrótce',
