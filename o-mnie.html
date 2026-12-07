@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090c" />
+  <title>O mnie — MECEPY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <div class="utility-bar">
+    <a href="index.html" class="back-link">
+      <span>←</span>
+      <span data-pl="Strona główna" data-en="Home">Strona główna</span>
+    </a>
+    <div class="lang-switcher" aria-label="Wybór języka">
+      <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+      <span>/</span>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="site-header">
+      <h1 class="site-title" data-pl="O MNIE" data-en="ABOUT ME">O MNIE</h1>
+      <p class="site-subtitle" data-pl="Kilka słów o tym, kim jestem i co tworzę." data-en="A few words about who I am and what I create.">Kilka słów o tym, kim jestem i co tworzę.</p>
+    </header>
+
+    <main class="content-stack">
+      <div class="two-col">
+        <!-- GŁÓWNY OPIS — edytuj akapity poniżej -->
+        <section class="panel prose">
+          <h2 class="panel-label" data-pl="W skrócie" data-en="Overview">W skrócie</h2>
+          <p data-pl="Cześć, w sieci działam jako Mecepy. Ta strona to moje główne miejsce na własne projekty internetowe, narzędzia dla znajomych oraz wybrane prace graficzne." data-en="Hi, I go by Mecepy online. This website is my main hub for personal web projects, tools for friends, and selected graphic works.">
+            Cześć, w sieci działam jako <strong>Mecepy</strong>. Ta strona to moje główne miejsce na własne projekty internetowe, narzędzia dla znajomych oraz wybrane prace graficzne.
+          </p>
+          <p data-pl="Lubię łączyć grafikę z praktyczną stroną technologii — od projektów wizualnych i ilustracji, po konfigurację serwerów, botów i własnych małych aplikacji w przeglądarce." data-en="I like combining visual design with the practical side of technology — from graphic works and illustrations to server setups, bots, and small web apps.">
+            Lubię łączyć grafikę z praktyczną stroną technologii — od projektów wizualnych i ilustracji, po konfigurację serwerów, botów i własnych małych aplikacji w przeglądarce.
+          </p>
+          <p data-pl="Stronę rozwijam stopniowo w wolnym czasie — w dziale Projekty co jakiś czas pojawiają się nowe rzeczy." data-en="I expand this site gradually in my free time — new things appear in the Projects section from time to time.">
+            Stronę rozwijam stopniowo w wolnym czasie — w dziale Projekty co jakiś czas pojawiają się nowe rzeczy.
+          </p>
+        </section>
+
+        <!-- PODSTAWOWE INFO — łatwo edytuj wiersze poniżej -->
+        <aside class="panel panel-delay">
+          <h2 class="panel-label" data-pl="Informacje" data-en="Details">Informacje</h2>
+          <ul class="info-list">
+            <li>
+              <span class="info-key" data-pl="Pseudonim" data-en="Handle">Pseudonim</span>
+              <span class="info-val">Mecepy</span>
+            </li>
+            <li>
+              <span class="info-key" data-pl="Kierunek" data-en="Focus">Kierunek</span>
+              <span class="info-val" data-pl="Grafika i projekty webowe" data-en="Graphics & web projects">Grafika i projekty webowe</span>
+            </li>
+            <li>
+              <span class="info-key" data-pl="Języki" data-en="Languages">Języki</span>
+              <span class="info-val" data-pl="Polski, Angielski" data-en="Polish, English">Polski, Angielski</span>
+            </li>
+            <li>
+              <span class="info-key" data-pl="Status" data-en="Status">Status</span>
+              <span class="info-val" data-pl="Aktywny" data-en="Active">Aktywny</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- CZYM SIĘ ZAJMUJĘ / NARZĘDZIA — dopisuj lub usuwaj tagi -->
+      <section class="panel panel-delay">
+        <h2 class="panel-label" data-pl="Czym się zajmuję" data-en="What I work with">Czym się zajmuję</h2>
+        <div class="tag-list">
+          <span class="tag" data-pl="Grafika cyfrowa" data-en="Digital graphics">Grafika cyfrowa</span>
+          <span class="tag" data-pl="Ilustracja" data-en="Illustration">Ilustracja</span>
+          <span class="tag" data-pl="Fotografia" data-en="Photography">Fotografia</span>
+          <span class="tag" data-pl="Montaż wideo" data-en="Video editing">Montaż wideo</span>
+          <span class="tag" data-pl="Projekty webowe" data-en="Web projects">Projekty webowe</span>
+          <span class="tag" data-pl="Serwery i automatyzacja" data-en="Servers & automation">Serwery i automatyzacja</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span data-pl="© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych." data-en="© 2026 Mecepy • All rights reserved. Copying or using files, graphics, and content for commercial or marketing purposes is prohibited.">© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych.</span>
+    </div>
+  </footer>
+
+  <script src="skrypty.js" defer></script>
+</body>
+</html>
