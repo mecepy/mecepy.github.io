@@ -107,6 +107,17 @@
     });
   });
 
+  // === 5b. WYŁĄCZONE ZAKŁADKI (np. Portfolio OFF) ===
+  document.querySelectorAll('[data-soon-pl]').forEach((el) => {
+    el.addEventListener('click', () => {
+      showToast(
+        currentLang === 'en'
+          ? (el.dataset.soonEn || 'This section is currently disabled.')
+          : el.dataset.soonPl
+      );
+    });
+  });
+
   // === 6. FILTRY I POWIĘKSZANIE PRAC (na podstronie portfolio.html) ===
   const filterBtns = document.querySelectorAll('.filter-btn');
   const workCards = document.querySelectorAll('.work-card');
