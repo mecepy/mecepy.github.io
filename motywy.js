@@ -1,4 +1,16 @@
 (function () {
+  // Zabezpieczenie przed podwójnym uruchomieniem
+  if (window.__MECEPY_THEMES_LOADED__) return;
+  window.__MECEPY_THEMES_LOADED__ = true;
+
+  // Automatyczne podpięcie /motywy.css na każdej podstronie i w innych repozytoriach
+  if (!document.querySelector('link[href*="motywy.css"]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/motywy.css';
+    document.head.appendChild(link);
+  }
+
   // === 1. OBLICZANIE DATY WIELKANOCY I ŚWIĄT RUCHOMYCH ===
   function getEasterDate(year) {
     const a = year % 19;
