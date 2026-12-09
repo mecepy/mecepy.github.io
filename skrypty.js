@@ -28,6 +28,7 @@
 
   // === 3. JĘZYK (PL / EN) ===
   let currentLang = localStorage.getItem('mecepy_lang') || 'pl';
+  let lastWeatherState = null;
 
   function applyLanguage(lang) {
     currentLang = lang;
@@ -43,6 +44,8 @@
     });
 
     renderProjects();
+    updateClock();
+    if (lastWeatherState) renderWeather(lastWeatherState);
   }
 
   document.querySelectorAll('.lang-btn').forEach((btn) => {
@@ -162,7 +165,140 @@
     });
   }
 
-  // === 7. SUBTELNE TŁO KOSMOSU (CANVAS) ===
+  // === 7. ZEGAR NA ŻYWO ===
+  function updateClock() {
+    const clockEl = document.getElementById('liveClock');
+    const dateEl = document.getElementById('liveDate');
+    if (!clockEl || !dateEl) return;
+
+    const now = new Date();
+    const locale = currentLang === 'en' ? 'en-GB' : 'pl-PL';
+    clockEl.textContent = now.toLocaleTimeString(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+    dateEl.textContent = now.toLocaleDateString(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
+
+  if (document.getElementById('liveClock')) {
+    updateClock();
+    setInterval(updateClock, 1000);
+  }
+
+  // === 8. POGODA (Open-Meteo + wykrywanie miasta po IP / zapasowo Piekary Śląskie) ===
+  function describeWeatherCode(code) {
+    if (code === 0) return { pl: 'Bezchmurnie', en: 'Clear sky', icon: 'sun' };
+    if ([1, 2, 3].includes(code)) return { pl: 'Pochmurno', en: 'Cloudy', icon: 'cloud' };
+    if ([45, 48].includes(code)) return { pl: 'Mgła', en: 'Fog', icon: 'cloud' };
+    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { pl: 'Deszcz', en: 'Rain', icon: 'rain' };
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return { pl: 'Śnieg', en: 'Snow', icon: 'snow' };
+    if ([95, 96, 99].includes(code)) return { pl: 'Burza', en: 'Storm', icon: 'storm' };
+    return { pl: 'Zmiennie', en: 'Variable', icon: 'cloud' };
+  }
+
+  const WEATHER_ICONS = {
+    sun: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+    cloud: `<svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+    rain: `<svg viewBox="0 0 24 24"><path d="M17.5 15H9a6 6 0 1 1 5.7-7.8h2.8a4 4 0 1 1 0 7.8Z"/><line x1="9" y1="19" x2="8" y2="22"/><line x1="13" y1="19" x2="12" y2="22"/><line x1="17" y1="19" x2="16" y2="22"/></svg>`,
+    snow: `<svg viewBox="0 0 24 24"><path d="M17.5 15H9a6 6 0 1 1 5.7-7.8h2.8a4 4 0 1 1 0 7.8Z"/><circle cx="9" cy="19.5" r="0.8"/><circle cx="13" cy="20.5" r="0.8"/><circle cx="17" cy="19.5" r="0.8"/></svg>`,
+    storm: `<svg viewBox="0 0 24 24"><path d="M17.5 15H9a6 6 0 1 1 5.7-7.8h2.8a4 4 0 1 1 0 7.8Z"/><polyline points="13 15 10.5 19 13.5 19 11 23"/></svg>`
+  };
+
+  function renderWeather(state) {
+    const tempEl = document.getElementById('weatherTemp');
+    const metaEl = document.getElementById('weatherMeta');
+    const cityEl = document.getElementById('weatherCity');
+    const feelsEl = document.getElementById('weatherFeels');
+    const iconEl = document.getElementById('weatherIcon');
+    if (!tempEl || !metaEl) return;
+
+    const info = describeWeatherCode(state.code);
+    tempEl.textContent = `${Math.round(state.temp)}°C`;
+    metaEl.textContent = currentLang === 'en' ? info.en : info.pl;
+    if (cityEl) cityEl.textContent = state.city;
+    if (feelsEl && typeof state.feels === 'number') {
+      feelsEl.textContent = `${currentLang === 'en' ? 'Feels' : 'Odcz.'} ${Math.round(state.feels)}°`;
+    }
+    if (iconEl && WEATHER_ICONS[info.icon]) {
+      iconEl.innerHTML = WEATHER_ICONS[info.icon];
+    }
+  }
+
+  async function initWeather() {
+    if (!document.getElementById('weatherTemp')) return;
+
+    // Domyślna lokalizacja zapasowa: Piekary Śląskie
+    let lat = 50.3772;
+    let lon = 18.9447;
+    let city = 'Piekary Śląskie';
+
+    try {
+      const geoRes = await fetch('https://get.geojs.io/v1/ip/geo.json');
+      if (geoRes.ok) {
+        const geo = await geoRes.json();
+        const parsedLat = parseFloat(geo.latitude);
+        const parsedLon = parseFloat(geo.longitude);
+        if (!isNaN(parsedLat) && !isNaN(parsedLon) && geo.city) {
+          lat = parsedLat;
+          lon = parsedLon;
+          city = geo.city;
+        }
+      }
+    } catch (e) {
+      // Zostajemy przy Piekarach Śląskich
+    }
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&timezone=auto`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Weather error');
+      const data = await res.json();
+      if (data && data.current) {
+        lastWeatherState = {
+          temp: data.current.temperature_2m,
+          feels: data.current.apparent_temperature,
+          code: data.current.weather_code,
+          city
+        };
+        renderWeather(lastWeatherState);
+      }
+    } catch (e) {
+      const metaEl = document.getElementById('weatherMeta');
+      if (metaEl) metaEl.textContent = currentLang === 'en' ? 'Weather unavailable' : 'Brak danych pogodowych';
+    }
+  }
+
+  // === 9. LICZNIK ODWIEDZIN (GoatCounter) ===
+  async function initVisitCounter() {
+    const countEl = document.getElementById('visitCount');
+    if (!countEl) return;
+
+    const gcScript = document.querySelector('script[data-goatcounter]');
+    if (!gcScript) return;
+    const gcUrl = gcScript.getAttribute('data-goatcounter') || '';
+    if (!gcUrl) return;
+
+    const base = gcUrl.replace(/\/count\/?$/, '');
+    try {
+      const res = await fetch(`${base}/counter/TOTAL.json`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.count) {
+        countEl.textContent = data.count;
+      }
+    } catch (e) {
+      // Jeśli bloker reklam zablokuje GoatCounter, zostaje dyskretna kreska "—"
+    }
+  }
+
+  // === 10. SUBTELNE TŁO KOSMOSU (CANVAS) ===
   function initSpace() {
     const canvas = document.getElementById('spaceCanvas');
     if (!canvas) return;
@@ -238,5 +374,7 @@
 
   // Start
   applyLanguage(currentLang);
+  initWeather();
+  initVisitCounter();
   initSpace();
 })();
