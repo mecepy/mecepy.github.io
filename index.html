@@ -27,6 +27,60 @@
       <p class="site-subtitle" data-pl="Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu." data-en="My projects, custom tools, and ideas gathered in one place.">Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu.</p>
     </header>
 
+    <!-- KAFLE STATUSU: ZEGAR, POGODA, LICZNIK ODWIEDZIN -->
+    <section class="widget-grid" aria-label="Informacje na żywo">
+      <!-- ZEGAR -->
+      <div class="widget-card">
+        <div class="widget-top">
+          <span class="widget-label" data-pl="Czas lokalny" data-en="Local time">Czas lokalny</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </div>
+        <div class="widget-body">
+          <span class="widget-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          </span>
+          <div class="widget-content">
+            <span class="widget-main widget-clock" id="liveClock">--:--:--</span>
+            <span class="widget-sub" id="liveDate">...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- POGODA -->
+      <div class="widget-card">
+        <div class="widget-top">
+          <span class="widget-label" id="weatherCity" data-pl="Pogoda" data-en="Weather">Pogoda</span>
+          <span class="widget-badge" id="weatherFeels">--°</span>
+        </div>
+        <div class="widget-body">
+          <span class="widget-icon" id="weatherIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </span>
+          <div class="widget-content">
+            <span class="widget-main" id="weatherTemp">--°C</span>
+            <span class="widget-sub" id="weatherMeta" data-pl="Ładowanie pogody..." data-en="Loading weather...">Ładowanie pogody...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LICZNIK ODWIEDZIN -->
+      <div class="widget-card">
+        <div class="widget-top">
+          <span class="widget-label" data-pl="Statystyki" data-en="Statistics">Statystyki</span>
+          <span class="widget-badge">TOTAL</span>
+        </div>
+        <div class="widget-body">
+          <span class="widget-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <div class="widget-content">
+            <span class="widget-main widget-clock" id="visitCount">—</span>
+            <span class="widget-sub" data-pl="Odwiedziny strony" data-en="Page visits">Odwiedziny strony</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <main class="hub-grid">
       <!-- LEWA STRONA: Projekty ładowane z pliku projekty.js -->
       <section class="panel" aria-labelledby="headingProjects">
@@ -112,6 +166,8 @@
       <span data-pl="© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych." data-en="© 2026 Mecepy • All rights reserved. Copying or using files, graphics, and content for commercial or marketing purposes is prohibited.">© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych.</span>
     </div>
   </footer>
+
+  <script data-goatcounter="https://mecepy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
   <script src="projekty.js" defer></script>
   <script src="skrypty.js" defer></script>
