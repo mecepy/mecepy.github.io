@@ -350,23 +350,36 @@
     if (!gcUrl) return;
 
     const base = gcUrl.replace(/\/count\/?$/, '');
+    const endpoints = [
+      `${base}/counter/%2F.json`,
+      `${base}/counter/TOTAL.json`
+    ];
 
-    async function fetchCount() {
+    async function tryEndpoint(url) {
       try {
-        const res = await fetch(`${base}/counter/TOTAL.json`, { cache: 'no-store' });
-        if (res.status === 404) {
-          countEl.textContent = '0';
-          return;
-        }
-        if (!res.ok) return;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;
         const data = await res.json();
-        if (data && data.count !== undefined) {
-          countEl.textContent = data.count;
+        if (data && typeof data.count === 'string' && data.count.trim() !== '') {
+          return data.count.trim();
         }
-      } catch (e) {}
+        return null;
+      } catch (e) {
+        return null;
+      }
     }
 
-    setTimeout(fetchCount, 900);
+    async function fetchCount() {
+      for (const ep of endpoints) {
+        const val = await tryEndpoint(ep);
+        if (val !== null) {
+          countEl.textContent = val;
+          return;
+        }
+      }
+    }
+
+    setTimeout(fetchCount, 1200);
   }
 
   // === 10. TŁO KOSMOSU + INTERAKCJE (Meteory, Czarna Dziura, Warp, Iskry) ===
