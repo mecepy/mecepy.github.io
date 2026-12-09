@@ -363,12 +363,9 @@
         if (data && data.count !== undefined) {
           countEl.textContent = data.count;
         }
-      } catch (e) {
-        // Zablokowane przez bloker reklam / DNS — zostaje kreska "—"
-      }
+      } catch (e) {}
     }
 
-    // Krótkie opóźnienie, aby skrypt GoatCounter zdążył zliczyć bieżącą wizytę
     setTimeout(fetchCount, 900);
   }
 
@@ -704,13 +701,11 @@
 
   // === 12. PROSTE INTERAKCJE I CIEKAWOSTKI (PC + TELEFON) ===
   function initInteractions() {
-    // 1. Dwuklik / podwójne stuknięcie w puste tło -> deszcz meteorów
     document.addEventListener('dblclick', (e) => {
       if (e.target.closest('a, button, input, textarea, select, .panel, .widget-card, .site-header, .site-footer')) return;
       spaceFX.triggerMeteorShower();
     });
 
-    // 2. 5 kliknięć w tytuł MECEPY -> Glitch + iskry
     const titleEl = document.querySelector('.site-title');
     if (titleEl) {
       titleEl.style.cursor = 'pointer';
@@ -731,7 +726,6 @@
       });
     }
 
-    // 3. 3 kliknięcia w stopkę -> Skok w nadprzestrzeń (3s)
     const footerEl = document.querySelector('.site-footer');
     if (footerEl) {
       let footerClicks = 0;
@@ -748,6 +742,15 @@
     }
   }
 
+  // === 13. AUTOMATYCZNE ŁADOWANIE MOTYWÓW NA WSZYSTKICH PODSTRONACH ===
+  function initGlobalThemes() {
+    if (window.__MECEPY_THEMES_LOADED__ || document.querySelector('script[src*="motywy.js"]')) return;
+    const s = document.createElement('script');
+    s.src = '/motywy.js';
+    s.defer = true;
+    document.body.appendChild(s);
+  }
+
   // Start
   initUltrawideSecrets();
   applyLanguage(currentLang);
@@ -755,4 +758,5 @@
   initVisitCounter();
   initSpace();
   initInteractions();
+  initGlobalThemes();
 })();
