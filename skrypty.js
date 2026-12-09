@@ -23,12 +23,17 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
   // === 3. JĘZYK (PL / EN) ===
   let currentLang = localStorage.getItem('mecepy_lang') || 'pl';
   let lastWeatherState = null;
+  let hexClockMode = false;
+
+  function t(pl, en) {
+    return currentLang === 'en' ? en : pl;
+  }
 
   function applyLanguage(lang) {
     currentLang = lang;
@@ -82,11 +87,7 @@
           ${item.nazwaPL !== 'Wkrótce' ? `<span class="tile-meta">${statusText}</span>` : ''}
         `;
         btn.addEventListener('click', () => {
-          showToast(
-            currentLang === 'en'
-              ? 'This project is currently in progress.'
-              : 'Ten projekt jest obecnie w przygotowaniu.'
-          );
+          showToast(t('Ten projekt jest obecnie w przygotowaniu.', 'This project is currently in progress.'));
         });
         grid.appendChild(btn);
       }
@@ -99,11 +100,7 @@
       const value = el.dataset.copy;
       try {
         await navigator.clipboard.writeText(value);
-        showToast(
-          currentLang === 'en'
-            ? `Copied: ${value}`
-            : `Skopiowano: ${value}`
-        );
+        showToast(t(`Skopiowano: ${value}`, `Copied: ${value}`));
       } catch (e) {
         showToast(value);
       }
@@ -165,7 +162,7 @@
     });
   }
 
-  // === 7. ZEGAR NA ŻYWO ===
+  // === 7. ZEGAR NA ŻYWO (1 klik = % dnia i roku, 3 kliknięcia = tryb HEX) ===
   function updateClock() {
     const clockEl = document.getElementById('liveClock');
     const dateEl = document.getElementById('liveDate');
@@ -173,26 +170,68 @@
 
     const now = new Date();
     const locale = currentLang === 'en' ? 'en-GB' : 'pl-PL';
-    clockEl.textContent = now.toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    });
-    dateEl.textContent = now.toLocaleDateString(locale, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    });
+
+    if (hexClockMode) {
+      const hh = now.getHours().toString(16).toUpperCase().padStart(2, '0');
+      const mm = now.getMinutes().toString(16).toUpperCase().padStart(2, '0');
+      const ss = now.getSeconds().toString(16).toUpperCase().padStart(2, '0');
+      clockEl.textContent = `0x${hh}:${mm}:${ss}`;
+      dateEl.textContent = t('Tryb HEX (kliknij 3× aby wrócić)', 'HEX mode (click 3× to exit)');
+    } else {
+      clockEl.textContent = now.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      dateEl.textContent = now.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
   }
 
-  if (document.getElementById('liveClock')) {
+  const clockEl = document.getElementById('liveClock');
+  if (clockEl) {
     updateClock();
     setInterval(updateClock, 1000);
+
+    const clockCard = clockEl.closest('.widget-card');
+    if (clockCard) {
+      clockCard.style.cursor = 'pointer';
+      let clockClicks = 0;
+      let clockTimer = null;
+
+      clockCard.addEventListener('click', () => {
+        clockClicks++;
+        clearTimeout(clockTimer);
+
+        if (clockClicks >= 3) {
+          clockClicks = 0;
+          hexClockMode = !hexClockMode;
+          updateClock();
+          showToast(hexClockMode ? t('Zegar HEX aktywowany.', 'HEX clock activated.') : t('Powrót do zwykłego zegara.', 'Back to normal clock.'));
+          return;
+        }
+
+        clockTimer = setTimeout(() => {
+          if (clockClicks === 1) {
+            const now = new Date();
+            const dayPct = (((now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds()) / 86400) * 100).toFixed(1);
+            const yearStart = new Date(now.getFullYear(), 0, 1);
+            const yearEnd = new Date(now.getFullYear() + 1, 0, 1);
+            const yearPct = (((now - yearStart) / (yearEnd - yearStart)) * 100).toFixed(1);
+            showToast(t(`Minęło ${dayPct}% dnia • ${yearPct}% roku`, `${dayPct}% of day • ${yearPct}% of year passed`));
+          }
+          clockClicks = 0;
+        }, 320);
+      });
+    }
   }
 
-  // === 8. POGODA (Open-Meteo + wykrywanie miasta po IP / zapasowo Piekary Śląskie) ===
+  // === 8. POGODA (Open-Meteo + kliknięcie = wilgotność i wiatr) ===
   function describeWeatherCode(code) {
     if (code === 0) return { pl: 'Bezchmurnie', en: 'Clear sky', icon: 'sun' };
     if ([1, 2, 3].includes(code)) return { pl: 'Pochmurno', en: 'Cloudy', icon: 'cloud' };
@@ -232,9 +271,23 @@
   }
 
   async function initWeather() {
-    if (!document.getElementById('weatherTemp')) return;
+    const tempEl = document.getElementById('weatherTemp');
+    if (!tempEl) return;
 
-    // Domyślna lokalizacja zapasowa: Piekary Śląskie
+    const weatherCard = tempEl.closest('.widget-card');
+    if (weatherCard) {
+      weatherCard.style.cursor = 'pointer';
+      weatherCard.addEventListener('click', () => {
+        if (!lastWeatherState) return;
+        showToast(
+          t(
+            `${lastWeatherState.city} • Wilgotność: ${lastWeatherState.humidity}% • Wiatr: ${Math.round(lastWeatherState.wind)} km/h`,
+            `${lastWeatherState.city} • Humidity: ${lastWeatherState.humidity}% • Wind: ${Math.round(lastWeatherState.wind)} km/h`
+          )
+        );
+      });
+    }
+
     let lat = 50.3772;
     let lon = 18.9447;
     let city = 'Piekary Śląskie';
@@ -251,12 +304,10 @@
           city = geo.city;
         }
       }
-    } catch (e) {
-      // Zostajemy przy Piekarach Śląskich
-    }
+    } catch (e) {}
 
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&timezone=auto`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('Weather error');
       const data = await res.json();
@@ -264,6 +315,8 @@
         lastWeatherState = {
           temp: data.current.temperature_2m,
           feels: data.current.apparent_temperature,
+          humidity: data.current.relative_humidity_2m,
+          wind: data.current.wind_speed_10m,
           code: data.current.weather_code,
           city
         };
@@ -271,14 +324,25 @@
       }
     } catch (e) {
       const metaEl = document.getElementById('weatherMeta');
-      if (metaEl) metaEl.textContent = currentLang === 'en' ? 'Weather unavailable' : 'Brak danych pogodowych';
+      if (metaEl) metaEl.textContent = t('Brak danych pogodowych', 'Weather unavailable');
     }
   }
 
-  // === 9. LICZNIK ODWIEDZIN (GoatCounter) ===
+  // === 9. LICZNIK ODWIEDZIN (GoatCounter + kliknięcie = Twoje własne wizyty) ===
   async function initVisitCounter() {
     const countEl = document.getElementById('visitCount');
     if (!countEl) return;
+
+    const myVisits = (parseInt(localStorage.getItem('mecepy_my_visits') || '0', 10) || 0) + 1;
+    localStorage.setItem('mecepy_my_visits', String(myVisits));
+
+    const visitCard = countEl.closest('.widget-card');
+    if (visitCard) {
+      visitCard.style.cursor = 'pointer';
+      visitCard.addEventListener('click', () => {
+        showToast(t(`To Twoja ${myVisits}. wizyta na tej stronie.`, `This is your visit #${myVisits} on this page.`));
+      });
+    }
 
     const gcScript = document.querySelector('script[data-goatcounter]');
     if (!gcScript) return;
@@ -293,12 +357,16 @@
       if (data && data.count) {
         countEl.textContent = data.count;
       }
-    } catch (e) {
-      // Jeśli bloker reklam zablokuje GoatCounter, zostaje dyskretna kreska "—"
-    }
+    } catch (e) {}
   }
 
-  // === 10. SUBTELNE TŁO KOSMOSU (CANVAS) ===
+  // === 10. TŁO KOSMOSU + INTERAKCJE (Meteory, Czarna Dziura, Warp, Iskry) ===
+  const spaceFX = {
+    triggerMeteorShower: () => {},
+    triggerBurst: () => {},
+    setWarp: () => {}
+  };
+
   function initSpace() {
     const canvas = document.getElementById('spaceCanvas');
     if (!canvas) return;
@@ -308,10 +376,21 @@
     let width = 0;
     let height = 0;
     let stars = [];
+    let meteors = [];
+    let sparks = [];
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
     let targetY = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    let meteorShowerUntil = 0;
+    let warpUntil = 0;
+    let blackHoleActive = false;
+    let blackHoleTimer = null;
+
+    const SPARK_COLORS = ['226, 232, 245', '96, 165, 250', '167, 139, 250', '52, 211, 153'];
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -334,34 +413,215 @@
       }));
     }
 
+    function spawnMeteor(fromTopOnly = false) {
+      const startX = Math.random() * width * 1.15;
+      const startY = fromTopOnly ? -20 : Math.random() * height * 0.45;
+      const speed = 11 + Math.random() * 9;
+      const angle = (Math.PI * 0.68) + (Math.random() * 0.14);
+      meteors.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 75 + Math.random() * 95,
+        life: 1,
+        decay: 0.015 + Math.random() * 0.012
+      });
+    }
+
+    function spawnBurst(cx, cy, count = 38) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.6 + Math.random() * 5;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 1.2 + Math.random() * 1.5,
+          life: 1,
+          color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)]
+        });
+      }
+    }
+
+    function scheduleRandomMeteor() {
+      const delay = 10000 + Math.random() * 12000;
+      setTimeout(() => {
+        if (!document.hidden && !reducedMotion) spawnMeteor(false);
+        scheduleRandomMeteor();
+      }, delay);
+    }
+    scheduleRandomMeteor();
+
+    spaceFX.triggerMeteorShower = () => {
+      meteorShowerUntil = performance.now() + 7000;
+      for (let i = 0; i < 6; i++) spawnMeteor(true);
+      showToast(t('Deszcz meteorów!', 'Meteor shower!'));
+    };
+
+    spaceFX.triggerBurst = (cx, cy) => {
+      spawnBurst(cx ?? width / 2, cy ?? height * 0.22, 40);
+    };
+
+    spaceFX.setWarp = (ms) => {
+      warpUntil = performance.now() + ms;
+      showToast(t('Skok w nadprzestrzeń!', 'Warp speed engaged!'));
+    };
+
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
       targetX = (e.clientX / window.innerWidth - 0.5) * 18;
       targetY = (e.clientY / window.innerHeight - 0.5) * 18;
     });
 
-    function draw() {
+    function startHold(x, y, target) {
+      if (target.closest('a, button, input, textarea, select, .widget-card')) return;
+      pointerX = x;
+      pointerY = y;
+      blackHoleTimer = setTimeout(() => {
+        blackHoleActive = true;
+      }, 380);
+    }
+
+    const stopHold = () => {
+      clearTimeout(blackHoleTimer);
+      blackHoleActive = false;
+    };
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button === 0) startHold(e.clientX, e.clientY, e.target);
+    });
+    document.addEventListener('mouseup', stopHold);
+    document.addEventListener('mouseleave', stopHold);
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        startHold(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (blackHoleActive && e.touches.length === 1) {
+        pointerX = e.touches[0].clientX;
+        pointerY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', stopHold);
+    document.addEventListener('touchcancel', stopHold);
+
+    function draw(now) {
+      const isWarp = now < warpUntil;
       ctx.clearRect(0, 0, width, height);
       mouseX += (targetX - mouseX) * 0.04;
       mouseY += (targetY - mouseY) * 0.04;
 
+      if (now < meteorShowerUntil && Math.random() < 0.24) {
+        spawnMeteor(true);
+      }
+
+      const cx = width / 2;
+      const cy = height / 2;
+
       for (const s of stars) {
         if (!reducedMotion) {
           s.phase += s.speed;
-          s.y += s.driftY;
-          if (s.y < -5) {
-            s.y = height + 5;
-            s.x = Math.random() * width;
+          if (isWarp) {
+            const dx = s.x - cx;
+            const dy = s.y - cy;
+            s.x += dx * 0.075 * s.depth;
+            s.y += dy * 0.075 * s.depth;
+            if (s.x < 0 || s.x > width || s.y < 0 || s.y > height) {
+              s.x = cx + (Math.random() - 0.5) * width * 0.3;
+              s.y = cy + (Math.random() - 0.5) * height * 0.3;
+            }
+          } else if (blackHoleActive) {
+            const dx = pointerX - s.x;
+            const dy = pointerY - s.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 260 && dist > 6) {
+              s.x += (dx / dist) * (4.2 * (1 - dist / 260));
+              s.y += (dy / dist) * (4.2 * (1 - dist / 260));
+            }
+          } else {
+            s.y += s.driftY;
+            if (s.y < -5) {
+              s.y = height + 5;
+              s.x = Math.random() * width;
+            }
           }
         }
+
         const twinkle = Math.sin(s.phase) * 0.22;
-        const alpha = Math.max(0.08, Math.min(0.85, s.baseAlpha + twinkle));
+        const alpha = Math.max(0.08, Math.min(0.88, s.baseAlpha + twinkle));
         const px = s.x - mouseX * s.depth;
         const py = s.y - mouseY * s.depth;
 
-        ctx.fillStyle = `rgba(226, 232, 245, ${alpha})`;
+        if (isWarp) {
+          ctx.strokeStyle = `rgba(226, 232, 245, ${alpha})`;
+          ctx.lineWidth = s.r * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - (s.x - cx) * 0.08, py - (s.y - cy) * 0.08);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = `rgba(226, 232, 245, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (blackHoleActive) {
+        const grad = ctx.createRadialGradient(pointerX, pointerY, 4, pointerX, pointerY, 44);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+        grad.addColorStop(0.5, 'rgba(96, 165, 250, 0.25)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.arc(pointerX, pointerY, 44, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= m.decay;
+        if (m.life <= 0 || m.x < -200 || m.y > height + 200) {
+          meteors.splice(i, 1);
+          continue;
+        }
+        const tailX = m.x - (m.vx / 14) * m.len;
+        const tailY = m.y - (m.vy / 14) * m.len;
+        const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${m.life})`);
+        grad.addColorStop(0.35, `rgba(186, 210, 255, ${m.life * 0.55})`);
+        grad.addColorStop(1, 'rgba(186, 210, 255, 0)');
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.life -= 0.018;
+        if (p.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(${p.color}, ${p.life})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -369,12 +629,118 @@
     }
 
     resize();
-    draw();
+    requestAnimationFrame(draw);
+  }
+
+  // === 11. UKRYTE ELEMENTY NA BOKACH DLA PROPORCJI > 16:9 ===
+  function initUltrawideSecrets() {
+    if (document.getElementById('ultrawideLayer')) return;
+
+    const layer = document.createElement('div');
+    layer.id = 'ultrawideLayer';
+    layer.className = 'ultrawide-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = `
+      <div class="uw-side uw-left">
+        <button type="button" class="uw-art" id="uwPlanetBtn" title="Planeta">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="18"/>
+            <ellipse cx="40" cy="40" rx="34" ry="10" transform="rotate(-18 40 40)"/>
+            <circle cx="34" cy="34" r="2.2"/>
+            <circle cx="46" cy="45" r="1.4"/>
+          </svg>
+        </button>
+        <span class="uw-tag" data-pl="SEKTOR > 16:9" data-en="SECTOR > 16:9">SEKTOR > 16:9</span>
+        <p class="uw-text" data-pl="Masz szeroki ekran albo właśnie spłaszczyłeś okno." data-en="Nice ultrawide screen, or you just squished the window.">Masz szeroki ekran albo właśnie spłaszczyłeś okno.</p>
+      </div>
+
+      <div class="uw-side uw-right">
+        <button type="button" class="uw-art" id="uwSatBtn" title="Satelita">
+          <svg viewBox="0 0 80 80">
+            <rect x="33" y="33" width="14" height="14" rx="2" transform="rotate(-25 40 40)"/>
+            <rect x="12" y="35" width="16" height="10" rx="1" transform="rotate(-25 40 40)"/>
+            <rect x="52" y="35" width="16" height="10" rx="1" transform="rotate(-25 40 40)"/>
+            <line x1="28" y1="40" x2="33" y2="40" transform="rotate(-25 40 40)"/>
+            <line x1="47" y1="40" x2="52" y2="40" transform="rotate(-25 40 40)"/>
+            <line x1="40" y1="47" x2="40" y2="57" transform="rotate(-25 40 40)"/>
+            <circle class="uw-blink" cx="44" cy="56" r="2.5"/>
+          </svg>
+        </button>
+        <span class="uw-coords">50.3772° N, 18.9447° E</span>
+        <p class="uw-text" data-pl="Poza 16:9 zaczyna się głęboki kosmos." data-en="Beyond 16:9 lies deep space.">Poza 16:9 zaczyna się głęboki kosmos.</p>
+      </div>
+    `;
+
+    document.body.appendChild(layer);
+
+    const planetBtn = document.getElementById('uwPlanetBtn');
+    const satBtn = document.getElementById('uwSatBtn');
+
+    if (planetBtn) {
+      planetBtn.addEventListener('click', (e) => {
+        spaceFX.triggerBurst(e.clientX, e.clientY);
+        showToast(t('Odkryto ukrytą planetę na krawędzi ekranu!', 'Hidden planet discovered at the edge of the screen!'));
+      });
+    }
+
+    if (satBtn) {
+      satBtn.addEventListener('click', () => {
+        spaceFX.triggerMeteorShower();
+      });
+    }
+  }
+
+  // === 12. PROSTE INTERAKCJE I CIEKAWOSTKI (PC + TELEFON) ===
+  function initInteractions() {
+    // 1. Dwuklik / podwójne stuknięcie w puste tło -> deszcz meteorów
+    document.addEventListener('dblclick', (e) => {
+      if (e.target.closest('a, button, input, textarea, select, .panel, .widget-card, .site-header, .site-footer')) return;
+      spaceFX.triggerMeteorShower();
+    });
+
+    // 2. 5 kliknięć w tytuł MECEPY -> Glitch + iskry
+    const titleEl = document.querySelector('.site-title');
+    if (titleEl) {
+      titleEl.style.cursor = 'pointer';
+      let titleClicks = 0;
+      let titleTimer = null;
+      titleEl.addEventListener('click', (e) => {
+        titleClicks++;
+        clearTimeout(titleTimer);
+        titleTimer = setTimeout(() => { titleClicks = 0; }, 1200);
+        if (titleClicks >= 5) {
+          titleClicks = 0;
+          titleEl.classList.remove('glitch-active');
+          void titleEl.offsetWidth;
+          titleEl.classList.add('glitch-active');
+          spaceFX.triggerBurst(e.clientX, e.clientY);
+          showToast(t('Znalazłeś ukryty glitch!', 'You found a hidden glitch!'));
+        }
+      });
+    }
+
+    // 3. 3 kliknięcia w stopkę -> Skok w nadprzestrzeń (3s)
+    const footerEl = document.querySelector('.site-footer');
+    if (footerEl) {
+      let footerClicks = 0;
+      let footerTimer = null;
+      footerEl.addEventListener('click', () => {
+        footerClicks++;
+        clearTimeout(footerTimer);
+        footerTimer = setTimeout(() => { footerClicks = 0; }, 900);
+        if (footerClicks >= 3) {
+          footerClicks = 0;
+          spaceFX.setWarp(3200);
+        }
+      });
+    }
   }
 
   // Start
+  initUltrawideSecrets();
   applyLanguage(currentLang);
   initWeather();
   initVisitCounter();
   initSpace();
+  initInteractions();
 })();
