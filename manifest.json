@@ -1,0 +1,17 @@
+{
+  "name": "MECEPY",
+  "short_name": "MECEPY",
+  "description": "Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
