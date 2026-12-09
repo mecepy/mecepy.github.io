@@ -329,7 +329,7 @@
   }
 
   // === 9. LICZNIK ODWIEDZIN (GoatCounter + kliknięcie = Twoje własne wizyty) ===
-  async function initVisitCounter() {
+  function initVisitCounter() {
     const countEl = document.getElementById('visitCount');
     if (!countEl) return;
 
@@ -350,14 +350,26 @@
     if (!gcUrl) return;
 
     const base = gcUrl.replace(/\/count\/?$/, '');
-    try {
-      const res = await fetch(`${base}/counter/TOTAL.json`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && data.count) {
-        countEl.textContent = data.count;
+
+    async function fetchCount() {
+      try {
+        const res = await fetch(`${base}/counter/TOTAL.json`, { cache: 'no-store' });
+        if (res.status === 404) {
+          countEl.textContent = '0';
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.count !== undefined) {
+          countEl.textContent = data.count;
+        }
+      } catch (e) {
+        // Zablokowane przez bloker reklam / DNS — zostaje kreska "—"
       }
-    } catch (e) {}
+    }
+
+    // Krótkie opóźnienie, aby skrypt GoatCounter zdążył zliczyć bieżącą wizytę
+    setTimeout(fetchCount, 900);
   }
 
   // === 10. TŁO KOSMOSU + INTERAKCJE (Meteory, Czarna Dziura, Warp, Iskry) ===
@@ -651,7 +663,7 @@
           </svg>
         </button>
         <span class="uw-tag" data-pl="SEKTOR > 16:9" data-en="SECTOR > 16:9">SEKTOR > 16:9</span>
-        <p class="uw-text" data-pl="Masz szeroki ekran albo właśnie spłaszczyłeś okno." data-en="Nice ultrawide screen, or you just squished the window.">Masz szeroki ekran albo właśnie spłaszczyłeś okno.</p>
+        <p class="uw-text" data-pl="Masz szeroki ekran albo właśnie oddaliłeś stronę." data-en="Nice ultrawide screen, or you just zoomed out.">Masz szeroki ekran albo właśnie oddaliłeś stronę.</p>
       </div>
 
       <div class="uw-side uw-right">
