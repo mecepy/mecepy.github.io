@@ -57,7 +57,7 @@ body {
   pointer-events: none;
 }
 
-/* Ukryte elementy na bokach dla proporcji > 16:9 (Ultrawide / spłaszczone okno) */
+/* Ukryte elementy na bokach (widoczne po mocnym oddaleniu lub na Ultrawide) */
 .ultrawide-layer {
   position: fixed;
   inset: 0;
@@ -150,7 +150,7 @@ body {
   animation: pulseDot 2s ease-in-out infinite;
 }
 
-@media (min-aspect-ratio: 17/9) and (min-width: 1420px) {
+@media (min-width: 2150px), (min-aspect-ratio: 22/9) and (min-width: 1420px) {
   .ultrawide-layer {
     opacity: 1;
     visibility: visible;
