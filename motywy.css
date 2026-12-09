@@ -1,15 +1,11 @@
 /* =========================================================
    MECEPY — SYSTEM 33 AUTOMATYCZNYCH MOTYWÓW SEZONOWYCH
-   Plik w pełni niezależny od style.css i przyszłych zmian
    ========================================================= */
 
-#seasonCanvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 .season-pill {
@@ -192,7 +188,7 @@
   border-bottom: 2px solid rgba(239, 68, 68, 0.5);
 }
 
-/* 17. STAR WARS DAY (MAY THE 4TH) */
+/* 17. STAR WARS DAY */
 :root[data-season="star-wars"] {
   --season-accent: #38bdf8;
   --season-border: rgba(56, 189, 248, 0.35);
