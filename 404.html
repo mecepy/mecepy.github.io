@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090c" />
+  <title>404 — MECEPY</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <div class="utility-bar">
+    <a href="/" class="back-link">
+      <span>←</span>
+      <span data-pl="Strona główna" data-en="Home">Strona główna</span>
+    </a>
+    <div class="lang-switcher" aria-label="Wybór języka">
+      <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+      <span>/</span>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="site-header">
+      <h1 class="site-title">404</h1>
+      <p class="site-subtitle" data-pl="Nie znaleziono takiej strony." data-en="Page not found.">Nie znaleziono takiej strony.</p>
+    </header>
+
+    <main class="panel disabled-state">
+      <div class="disabled-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+        </svg>
+      </div>
+
+      <span class="nav-status-badge">ERROR 404</span>
+
+      <h2 class="disabled-title" data-pl="Ten adres nie istnieje" data-en="This address does not exist">Ten adres nie istnieje</h2>
+
+      <p class="disabled-desc" data-pl="Możliwe, że w linku wkradła się literówka albo strona została przeniesiona." data-en="There might be a typo in the link or the page has been moved.">
+        Możliwe, że w linku wkradła się literówka albo strona została przeniesiona.
+      </p>
+
+      <div class="disabled-actions">
+        <a href="/" class="btn-ghost">
+          <span>←</span>
+          <span data-pl="Wróć na stronę główną" data-en="Back to home">Wróć na stronę główną</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span data-pl="© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych." data-en="© 2026 Mecepy • All rights reserved. Copying or using files, graphics, and content for commercial or marketing purposes is prohibited.">© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych.</span>
+    </div>
+  </footer>
+
+  <script src="/skrypty.js" defer></script>
+</body>
+</html>
