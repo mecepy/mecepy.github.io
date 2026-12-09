@@ -10,6 +10,7 @@
   --text: #f3f4f6;
   --text-secondary: #a1a6b3;
   --text-muted: #656a78;
+  --live: #34d399;
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-sm: 8px;
@@ -130,7 +131,7 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 /* Nagłówek główny (górny szeroki pasek) */
@@ -159,6 +160,136 @@ body {
   font-size: 0.92rem;
   color: var(--text-secondary);
   font-weight: 400;
+}
+
+/* Kafle statusu: zegar, pogoda, licznik odwiedzin */
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  animation: fadeUp 0.6s var(--ease) both;
+}
+
+.widget-card {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+.widget-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  background: var(--surface-hover);
+}
+
+.widget-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.widget-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.75);
+  animation: pulseDot 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.widget-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.widget-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.widget-card:hover .widget-icon {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.widget-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.widget-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.widget-main {
+  font-size: 1.28rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.widget-clock {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.widget-sub {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Dwukolumnowy układ strony głównej */
@@ -858,10 +989,16 @@ body {
   to { opacity: 1; }
 }
 
-/* Responsywność — tablety i telefony (układ pionowy!) */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* Responsywność — tablety i telefony */
 @media (max-width: 860px) {
   .hub-grid,
-  .two-col {
+  .two-col,
+  .widget-grid {
     grid-template-columns: 1fr;
   }
 
@@ -890,6 +1027,10 @@ body {
 
   .panel {
     padding: 18px;
+  }
+
+  .widget-card {
+    padding: 14px 16px;
   }
 
   .projects-grid {
