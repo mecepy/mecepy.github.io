@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090c" />
+  <title>Kalendarz świąt nietypowych — MECEPY</title>
+  <meta name="description" content="Kalendarz świąt nietypowych i wszystkich motywów sezonowych na stronie MECEPY. Sprawdź daty i przetestuj każdy motyw jednym kliknięciem." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://mecepy.github.io/kalendarz.html" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motywy.css" />
+</head>
+<body>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <div class="utility-bar">
+    <a href="index.html" class="back-link">
+      <span>←</span>
+      <span data-pl="Strona główna" data-en="Home">Strona główna</span>
+    </a>
+
+    <div class="lang-switcher" aria-label="Wybór języka">
+      <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+      <span>/</span>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="site-header">
+      <h1 class="site-title" data-pl="KALENDARZ ŚWIĄT" data-en="HOLIDAY CALENDAR">KALENDARZ ŚWIĄT</h1>
+      <p class="site-subtitle" data-pl="Wszystkie święta nietypowe i okazje, w które strona automatycznie zmienia swój wygląd." data-en="All unusual holidays and occasions when the site automatically changes its look.">Wszystkie święta nietypowe i okazje, w które strona automatycznie zmienia swój wygląd.</p>
+    </header>
+
+    <main class="content-stack">
+      <section class="panel" aria-labelledby="calHeading">
+        <div class="cal-toolbar">
+          <h2 class="panel-label" id="calHeading" style="margin-bottom:0;" data-pl="Lista świąt i motywów" data-en="Holidays & themes list">Lista świąt i motywów</h2>
+          <span class="widget-badge" id="calCounter">0</span>
+        </div>
+
+        <div class="cal-toolbar">
+          <input
+            type="text"
+            id="calSearch"
+            class="cal-search"
+            placeholder="Szukaj święta lub daty (np. Google, Biały, Wojciech, Miś, 12.01)..."
+            aria-label="Szukaj święta"
+          />
+          <button type="button" class="cal-preview-btn" id="calResetAuto" data-pl="Przywróć motyw wg daty" data-en="Reset to today's theme">Przywróć motyw wg daty</button>
+        </div>
+
+        <!-- Filtry typu motywu -->
+        <div class="filter-bar" id="calTypeFilters">
+          <button type="button" class="filter-btn active" data-type="all" data-pl="Wszystkie" data-en="All">Wszystkie</button>
+          <button type="button" class="filter-btn" data-type="special" data-pl="Pełne motywy" data-en="Full themes">Pełne motywy</button>
+          <button type="button" class="filter-btn" data-type="interactive" data-pl="Interaktywne" data-en="Interactive">Interaktywne</button>
+          <button type="button" class="filter-btn" data-type="mini" data-pl="Małe święta (napis)" data-en="Mini holidays (label)">Małe święta (napis)</button>
+        </div>
+
+        <!-- Filtry miesięcy -->
+        <div class="cal-months" id="calMonths"></div>
+
+        <!-- Siatka świąt -->
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span data-pl="© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych." data-en="© 2026 Mecepy • All rights reserved. Copying or using files, graphics, and content for commercial or marketing purposes is prohibited.">© 2026 Mecepy • Wszelkie prawa zastrzeżone. Zakaz kopiowania oraz wykorzystywania plików, grafik i treści w celach komercyjnych i marketingowych.</span>
+    </div>
+  </footer>
+
+  <script src="skrypty.js" defer></script>
+  <script src="motywy.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const api = window.MECEPY_THEMES;
+      if (!api) return;
+
+      const grid = document.getElementById('calGrid');
+      const monthsWrap = document.getElementById('calMonths');
+      const searchInput = document.getElementById('calSearch');
+      const counterEl = document.getElementById('calCounter');
+      const resetBtn = document.getElementById('calResetAuto');
+      const typeBtns = document.querySelectorAll('#calTypeFilters .filter-btn');
+
+      const MONTHS = [
+        { id: 'all', pl: 'Cały rok', en: 'All year' },
+        { id: '1', pl: 'Sty', en: 'Jan' },
+        { id: '2', pl: 'Lut', en: 'Feb' },
+        { id: '3', pl: 'Mar', en: 'Mar' },
+        { id: '4', pl: 'Kwi', en: 'Apr' },
+        { id: '5', pl: 'Maj', en: 'May' },
+        { id: '6', pl: 'Cze', en: 'Jun' },
+        { id: '7', pl: 'Lip', en: 'Jul' },
+        { id: '8', pl: 'Sie', en: 'Aug' },
+        { id: '9', pl: 'Wrz', en: 'Sep' },
+        { id: '10', pl: 'Paź', en: 'Oct' },
+        { id: '11', pl: 'Lis', en: 'Nov' },
+        { id: '12', pl: 'Gru', en: 'Dec' },
+        { id: '0', pl: 'Ruchome', en: 'Movable' }
+      ];
+
+      let selectedMonth = 'all';
+      let selectedType = 'all';
+      let searchQuery = '';
+      let activePreviewId = null;
+
+      const now = new Date();
+      const todayM = now.getMonth() + 1;
+      const todayD = now.getDate();
+
+      function getLang() {
+        return localStorage.getItem('mecepy_lang') || 'pl';
+      }
+
+      function showCalToast(msg) {
+        let el = document.getElementById('toast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'toast';
+          el.className = 'toast';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._calT);
+        el._calT = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function renderMonths() {
+        const lang = getLang();
+        monthsWrap.innerHTML = '';
+        MONTHS.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-month-btn' + (selectedMonth === m.id ? ' active' : '');
+          btn.textContent = lang === 'en' ? m.en : m.pl;
+          btn.addEventListener('click', () => {
+            selectedMonth = m.id;
+            renderMonths();
+            renderCalendar();
+          });
+          monthsWrap.appendChild(btn);
+        });
+      }
+
+      function renderCalendar() {
+        const lang = getLang();
+        const entries = api.getCalendarEntries();
+        const q = searchQuery.trim().toLowerCase();
+
+        searchInput.placeholder = lang === 'en'
+          ? 'Search holiday or date (e.g. Google, White, Wojciech, Bear, 12.01)...'
+          : 'Szukaj święta lub daty (np. Google, Biały, Wojciech, Miś, 12.01)...';
+
+        const filtered = entries.filter((item) => {
+          if (selectedMonth !== 'all' && String(item.month) !== selectedMonth) return false;
+          if (selectedType === 'special' && item.type !== 'special') return false;
+          if (selectedType === 'mini' && item.type !== 'mini') return false;
+          if (selectedType === 'interactive' && !item.interactive) return false;
+          if (q) {
+            const hay = `${item.pl} ${item.en} ${item.dateLabel} ${item.badge}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        counterEl.textContent = lang === 'en'
+          ? `${filtered.length} holidays`
+          : `${filtered.length} świąt`;
+
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-desc';
+          empty.style.padding = '12px 4px';
+          empty.textContent = lang === 'en'
+            ? 'No holidays match your filter.'
+            : 'Brak świąt spełniających wybrane filtry.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const isToday = item.month === todayM && item.day === todayD;
+          const itemId = item.type === 'special' ? `sp:${item.key}` : `mn:${item.month}-${item.day}`;
+
+          const card = document.createElement('article');
+          card.className = 'cal-card' + (isToday ? ' is-today' : '');
+          card.style.setProperty('--card-accent', item.color || '#93c5fd');
+
+          const name = lang === 'en' ? item.en : item.pl;
+          const desc = item.type === 'special'
+            ? (item.interactive
+                ? (lang === 'en' ? 'Full custom theme + interactive pill' : 'Pełny motyw specjalny + interaktywna akcja')
+                : (lang === 'en' ? 'Full custom theme & background effect' : 'Pełny motyw specjalny i efekt w tle'))
+            : (lang === 'en' ? 'Default cosmic look + holiday pill' : 'Domyślny wygląd strony + etykieta o dniu');
+
+          const todayTag = isToday
+            ? (lang === 'en' ? ' • TODAY' : ' • DZIŚ')
+            : '';
+
+          const btnLabel = activePreviewId === itemId
+            ? (lang === 'en' ? 'Active ✓' : 'Aktywny ✓')
+            : (lang === 'en' ? 'Preview' : 'Podgląd');
+
+          card.innerHTML = `
+            <div>
+              <div class="cal-date">${item.dateLabel}${todayTag}</div>
+              <div class="cal-name">${name}</div>
+              <div class="cal-desc">${desc}</div>
+            </div>
+            <div class="cal-actions">
+              <span class="cal-badge">${item.badge}</span>
+              <button type="button" class="cal-preview-btn">${btnLabel}</button>
+            </div>
+          `;
+
+          card.querySelector('.cal-preview-btn').addEventListener('click', () => {
+            if (item.type === 'special') {
+              api.previewSpecial(item.key);
+            } else {
+              api.previewMini(item.month, item.day);
+            }
+            activePreviewId = itemId;
+            renderCalendar();
+            showCalToast(
+              lang === 'en'
+                ? `Activated: ${name} (stays active across the whole site in this tab)`
+                : `Włączono: ${name} (działa też po przejściu na stronę główną)`
+            );
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      typeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          typeBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedType = btn.dataset.type;
+          renderCalendar();
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        renderCalendar();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        activePreviewId = null;
+        api.resetAuto();
+        renderCalendar();
+        const lang = getLang();
+        showCalToast(lang === 'en' ? "Restored today's automatic theme." : 'Przywrócono automatyczny motyw dla dzisiejszej daty.');
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderMonths();
+          renderCalendar();
+        });
+      });
+
+      renderMonths();
+      renderCalendar();
+    });
+  </script>
+</body>
+</html>
