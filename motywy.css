@@ -1,7 +1,5 @@
 /* =========================================================
-   MECEPY — SYSTEM 33 AUTOMATYCZNYCH MOTYWÓW SEZONOWYCH
-   Pełne warianty customowe + Prima Aprilis (Wojciech)
-   + ukryte menu wyboru ("motyw")
+   MECEPY — ROZBUDOWANY SYSTEM MOTYWÓW + KALENDARZ ŚWIĄT
    ========================================================= */
 
 html,
@@ -20,7 +18,6 @@ body {
   display: block;
 }
 
-/* Warstwa nakładek pełnoekranowych (winieta, CRT scanlines) */
 .season-screen-overlay {
   position: fixed;
   inset: 0;
@@ -28,6 +25,49 @@ body {
   pointer-events: none;
 }
 
+/* --- PUBLICZNY PRZEŁĄCZNIK MOTYWU (DLA KAŻDEGO) --- */
+.season-public-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.season-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  color: var(--text-secondary, #a1a6b3);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.season-toggle-btn:hover {
+  color: var(--text, #f3f4f6);
+  border-color: var(--border-hover, rgba(255, 255, 255, 0.28));
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.season-toggle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--season-accent, #34d399);
+  box-shadow: 0 0 8px var(--season-accent, #34d399);
+}
+
+.season-toggle-btn.is-off .season-toggle-dot {
+  background: #656a78;
+  box-shadow: none;
+}
+
+/* --- KOTWICE NAGŁÓWKA I TYTUŁU --- */
 .season-header-anchor {
   position: relative;
   border-color: var(--season-border, var(--border)) !important;
@@ -48,16 +88,24 @@ body {
   z-index: 0;
 }
 
+.season-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .season-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: 12px;
-  padding: 4px 13px;
+  padding: 5px 13px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--season-accent, #f3f4f6);
   background: rgba(255, 255, 255, 0.045);
@@ -71,8 +119,13 @@ body {
 }
 
 .season-pill.interactive:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.1);
   transform: translateY(-1px);
+}
+
+.season-pill.countdown-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
 }
 
 .season-title-anchor {
@@ -91,9 +144,7 @@ body {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
 }
 
-/* --- ELEMENTY DEKORACYJNE WEWNĄTRZ NAGŁÓWKA --- */
-
-/* Girlanda lampek świątecznych */
+/* --- ELEMENTY DEKORACYJNE NAGŁÓWKA --- */
 .season-lights {
   position: absolute;
   top: 0;
@@ -102,13 +153,11 @@ body {
   height: 30px;
   opacity: 0.92;
 }
-
 .season-bulb { animation: seasonBulbTwinkle 2.4s ease-in-out infinite; }
 .season-bulb:nth-child(2n) { animation-delay: 0.6s; }
 .season-bulb:nth-child(3n) { animation-delay: 1.2s; }
 .season-bulb:nth-child(4n) { animation-delay: 1.8s; }
 
-/* Pajęczyny Halloween */
 .season-cobweb {
   position: absolute;
   top: 0;
@@ -119,17 +168,16 @@ body {
 .season-cobweb.left { left: 0; }
 .season-cobweb.right { right: 0; transform: scaleX(-1); }
 
-/* Proporczyki urodzinowe */
 .season-bunting {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 26px;
-  opacity: 0.8;
+  opacity: 0.82;
 }
+.season-bunting.below-ribbon { top: 19px; }
 
-/* Kursor terminalowy (Dzień Programisty) */
 .season-term-cursor {
   display: inline-block;
   margin-left: 3px;
@@ -137,7 +185,6 @@ body {
   animation: seasonBlink 1s steps(2, start) infinite;
 }
 
-/* Znak kodu w rogu (Dzień Programisty) */
 .season-corner-tag {
   position: absolute;
   top: 10px;
@@ -145,10 +192,9 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  color: rgba(34, 197, 94, 0.38);
+  color: rgba(34, 197, 94, 0.42);
 }
 
-/* Pasek własności Wojciecha (Prima Aprilis) */
 .season-wojciech-ribbon {
   position: absolute;
   top: 0;
@@ -157,15 +203,28 @@ body {
   padding: 3px 10px;
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-align: center;
   color: #08090c;
-  background: linear-gradient(90deg, #c084fc, #fbbf24, #c084fc);
-  opacity: 0.92;
+  background: linear-gradient(90deg, #fbbf24, #fde68a, #c084fc, #fbbf24);
 }
 
-/* Miecz świetlny (Star Wars) */
+.season-april-ribbon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 3px 10px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #08090c;
+  background: repeating-linear-gradient(-45deg, #a3e635 0 14px, #facc15 14px 28px);
+}
+
 .season-saber {
   position: absolute;
   bottom: 0;
@@ -177,13 +236,11 @@ body {
   box-shadow: 0 0 12px #38bdf8, 0 0 24px rgba(56, 189, 248, 0.65);
   transition: background 0.35s ease, box-shadow 0.35s ease;
 }
-
 .season-header-anchor:hover .season-saber {
   background: linear-gradient(90deg, transparent, #ef4444 20%, #fee2e2 50%, #ef4444 80%, transparent);
   box-shadow: 0 0 12px #ef4444, 0 0 24px rgba(239, 68, 68, 0.7);
 }
 
-/* Uniwersalny pasek górny / świetlny w nagłówku */
 .season-top-line {
   position: absolute;
   top: 0;
@@ -192,17 +249,15 @@ body {
   height: 2px;
 }
 
-/* Polska wstążka (Majówka / Niepodległość) */
 .season-pl-ribbon {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.75) 50%, rgba(239, 68, 68, 0.85) 50%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.78) 50%, rgba(239, 68, 68, 0.88) 50%);
 }
 
-/* Kocie oczy w rogu nagłówka (Dzień Kota) */
 .season-cat-eyes {
   position: absolute;
   top: 12px;
@@ -212,46 +267,41 @@ body {
   animation: seasonCatBlink 5.2s ease-in-out infinite;
 }
 
-/* Zorza polarna (Dzień Ziemi) */
 .season-aurora {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(52, 211, 153, 0.16), transparent 55%),
-    radial-gradient(ellipse at 80% 0%, rgba(56, 189, 248, 0.16), transparent 55%);
+    radial-gradient(ellipse at 20% 0%, rgba(52, 211, 153, 0.18), transparent 55%),
+    radial-gradient(ellipse at 80% 0%, rgba(56, 189, 248, 0.18), transparent 55%);
   animation: seasonAuroraShift 8s ease-in-out infinite alternate;
 }
 
-/* Przytulna ramka z przeszyciem (Dzień Misia, Babci i Dziadka, Kawy) */
 .season-cozy-frame {
   position: absolute;
   inset: 7px;
   border-radius: 10px;
   border: 1px dashed var(--season-border, rgba(255, 255, 255, 0.18));
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-/* Siatka techniczna (Dzień Pi / Dzień Gracza) */
 .season-grid-bg {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(var(--grid-c1, rgba(56, 189, 248, 0.055)) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-c2, rgba(56, 189, 248, 0.055)) 1px, transparent 1px);
+    linear-gradient(var(--grid-c1, rgba(56, 189, 248, 0.06)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-c2, rgba(56, 189, 248, 0.06)) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
-/* Pęknięcie szkła (Piątek 13-tego) */
 .season-crack {
   position: absolute;
   top: 0;
   right: 0;
   width: 82px;
   height: 82px;
-  color: rgba(220, 38, 38, 0.34);
+  color: rgba(220, 38, 38, 0.36);
 }
 
-/* Słoneczna poświata (Lato) */
 .season-sun-arc {
   position: absolute;
   top: -45px;
@@ -260,22 +310,112 @@ body {
   width: 240px;
   height: 90px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), transparent 70%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.24), transparent 70%);
 }
 
-/* Mistyczne gwiazdki w rogach (Andrzejki / Trzech Króli / Perseidy) */
 .season-mystic-stars {
   position: absolute;
   inset: 0;
-  opacity: 0.55;
+  opacity: 0.58;
 }
 
-/* --- UKRYTE MENU WYBORU MOTYWU --- */
+/* Equalizer dla Dnia Muzyki */
+.season-eq-bars {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 22px;
+  opacity: 0.35;
+}
+.season-eq-bars span {
+  width: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #ec4899;
+  animation: seasonEq 1.1s ease-in-out infinite alternate;
+}
+.season-eq-bars span:nth-child(2n) { animation-delay: 0.25s; background: #8b5cf6; }
+.season-eq-bars span:nth-child(3n) { animation-delay: 0.55s; background: #38bdf8; }
+
+/* Retro pasek wyszukiwarki 1998 (Dzień Google) */
+.season-retro-search {
+  margin: 14px auto 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+}
+.season-retro-search input {
+  width: 100%;
+  padding: 5px 8px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 0.95rem;
+  color: #000000;
+  background: #ffffff;
+  border: 2px inset #808080;
+  outline: none;
+}
+.season-retro-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.season-retro-btns button {
+  padding: 4px 12px;
+  font-family: Arial, sans-serif;
+  font-size: 0.8rem;
+  color: #000000;
+  background: #e5e5e5;
+  border: 2px outset #d4d4d4;
+  cursor: pointer;
+}
+.season-retro-btns button:active {
+  border-style: inset;
+}
+
+/* --- SZALONE EFEKTY PRIMA APRILIS (BEZ WOJCIECHA) --- */
+.page-wrap.april-tilt,
+.app.april-tilt {
+  transform: rotate(-2.2deg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-wrap.april-gravity-flip,
+.app.april-gravity-flip {
+  transform: rotate(180deg);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.page-wrap.april-mirror,
+.app.april-mirror {
+  transform: scaleX(-1);
+  transition: transform 0.6s ease;
+}
+.page-wrap.april-quake,
+.app.april-quake {
+  animation: seasonQuake 0.14s linear 14;
+}
+:root.april-comic-mode body,
+:root.april-comic-mode button,
+:root.april-comic-mode input {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', cursive !important;
+}
+:root.april-invert-mode body {
+  filter: hue-rotate(140deg) saturate(1.6);
+}
+.season-title-anchor.april-spin {
+  animation: seasonSpin360 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- UKRYTE MENU WYBORU MOTYWU ("motyw") --- */
 .season-picker-backdrop {
   position: fixed;
   inset: 0;
   z-index: 120;
-  background: rgba(5, 6, 9, 0.84);
+  background: rgba(5, 6, 9, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: none;
@@ -283,15 +423,12 @@ body {
   justify-content: center;
   padding: 20px;
 }
-
-.season-picker-backdrop.open {
-  display: flex;
-}
+.season-picker-backdrop.open { display: flex; }
 
 .season-picker-modal {
   width: 100%;
-  max-width: 680px;
-  max-height: 84dvh;
+  max-width: 720px;
+  max-height: 86dvh;
   background: #111216;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
@@ -336,20 +473,37 @@ body {
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
-
 .season-picker-close:hover {
   color: #f3f4f6;
   border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.08);
 }
 
+.season-picker-search-wrap {
+  padding: 12px 20px 6px;
+}
+
+.season-picker-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+  font-family: inherit;
+  font-size: 0.86rem;
+  outline: none;
+}
+.season-picker-search:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 .season-picker-modes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  padding: 14px 20px 10px;
+  padding: 6px 20px 10px;
 }
 
 .season-picker-grid {
@@ -377,15 +531,13 @@ body {
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-
 .season-picker-btn:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.24);
   color: #f3f4f6;
 }
-
 .season-picker-btn.active {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.1);
   border-color: var(--btn-accent, rgba(255, 255, 255, 0.45));
   color: #ffffff;
 }
@@ -412,7 +564,7 @@ body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--btn-accent, #a1a6b3);
-  opacity: 0.85;
+  opacity: 0.88;
   flex-shrink: 0;
 }
 
@@ -424,7 +576,135 @@ body {
   text-align: center;
 }
 
-@media (max-width: 560px) {
+/* --- STYLE DLA PODSTRONY KALENDARZ ŚWIĄT (kalendarz.html) --- */
+.cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.cal-search {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+.cal-search:focus { border-color: var(--border-hover); }
+
+.cal-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.cal-month-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cal-month-btn:hover { color: var(--text); border-color: var(--border-hover); }
+.cal-month-btn.active { background: var(--text); color: #08090c; border-color: var(--text); }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cal-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.cal-card:hover {
+  border-color: var(--card-accent, var(--border-hover));
+  transform: translateY(-2px);
+}
+.cal-card.is-today {
+  border-color: var(--card-accent, #34d399);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cal-date {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--card-accent, var(--text-secondary));
+  margin-bottom: 2px;
+}
+
+.cal-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cal-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cal-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cal-badge {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--card-accent, var(--text-secondary));
+}
+
+.cal-preview-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cal-preview-btn:hover {
+  border-color: var(--card-accent, var(--border-hover));
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 680px) {
+  .cal-grid,
   .season-picker-modes,
   .season-picker-grid {
     grid-template-columns: 1fr;
@@ -432,7 +712,235 @@ body {
 }
 
 /* =========================================================
-   STYLE POSZCZEGÓLNYCH MOTYWÓW (1–33)
+   NOWE MOCNE MOTYWY SPECJALNE (PEŁNA ZMIANA KLIMATU)
+   ========================================================= */
+
+/* A. DZIEŃ KOLORU BIAŁEGO (PEŁNY JASNY / BIAŁY MOTYW) */
+:root[data-season="dzien-bieli"] {
+  --bg: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --surface-hover: #f1f5f9;
+  --surface-muted: rgba(241, 245, 249, 0.85);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-hover: rgba(15, 23, 42, 0.32);
+  --border-dashed: rgba(15, 23, 42, 0.2);
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --live: #0f172a;
+  --season-accent: #0f172a;
+  --season-border: rgba(15, 23, 42, 0.24);
+}
+:root[data-season="dzien-bieli"] body {
+  background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e2e8f0 100%) !important;
+  color: #0f172a;
+}
+:root[data-season="dzien-bieli"] #spaceCanvas {
+  filter: invert(1);
+  opacity: 0.35;
+}
+:root[data-season="dzien-bieli"] .site-footer {
+  background: rgba(255, 255, 255, 0.92);
+}
+:root[data-season="dzien-bieli"] .season-pill,
+:root[data-season="dzien-bieli"] .season-toggle-btn,
+:root[data-season="dzien-bieli"] .widget-badge,
+:root[data-season="dzien-bieli"] .widget-icon,
+:root[data-season="dzien-bieli"] .project-tile,
+:root[data-season="dzien-bieli"] .nav-card {
+  background: rgba(15, 23, 42, 0.03);
+}
+:root[data-season="dzien-bieli"] .toast {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* B. DZIEŃ GOOGLE — RETRO STYL 1998 (27 WRZEŚNIA) */
+:root[data-season="dzien-google"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-hover: #f3f4f6;
+  --surface-muted: #f8f9fa;
+  --border: #9ca3af;
+  --border-hover: #0000ee;
+  --border-dashed: #9ca3af;
+  --text: #000000;
+  --text-secondary: #222222;
+  --text-muted: #555555;
+  --live: #008000;
+  --radius-lg: 2px;
+  --radius-md: 2px;
+  --radius-sm: 0px;
+  --season-accent: #0000ee;
+  --season-border: #9ca3af;
+}
+:root[data-season="dzien-google"] body {
+  background: #ffffff !important;
+  color: #000000;
+  font-family: 'Times New Roman', Times, serif !important;
+}
+:root[data-season="dzien-google"] #spaceCanvas {
+  display: none !important;
+}
+:root[data-season="dzien-google"] .site-header,
+:root[data-season="dzien-google"] .panel,
+:root[data-season="dzien-google"] .widget-card,
+:root[data-season="dzien-google"] .page-header,
+:root[data-season="dzien-google"] .panel-box {
+  backdrop-filter: none;
+  box-shadow: none;
+  border: 1px solid #b5b5b5;
+}
+:root[data-season="dzien-google"] .site-title,
+:root[data-season="dzien-google"] .page-title {
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-family: 'Times New Roman', Times, serif !important;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 700;
+}
+:root[data-season="dzien-google"] a,
+:root[data-season="dzien-google"] .tile-name,
+:root[data-season="dzien-google"] .nav-card-title {
+  color: #0000ee !important;
+  text-decoration: underline;
+}
+:root[data-season="dzien-google"] .site-footer {
+  background: #eeeeee;
+  border-top: 1px solid #999999;
+}
+:root[data-season="dzien-google"] .season-pill {
+  background: #eeeeee;
+  color: #000000;
+  border: 1px solid #888888;
+  border-radius: 2px;
+  font-family: Arial, sans-serif;
+}
+
+/* C. DZIEŃ MATRIXA (31 MARCA) */
+:root[data-season="dzien-matrixa"] {
+  --season-accent: #00ff41;
+  --season-border: rgba(0, 255, 65, 0.45);
+  --surface: rgba(4, 14, 7, 0.88);
+  --surface-hover: rgba(8, 28, 14, 0.94);
+  --border: rgba(0, 255, 65, 0.22);
+  --border-hover: rgba(0, 255, 65, 0.65);
+  --text: #d1fae5;
+  --text-secondary: #6ee7b7;
+  --text-muted: #15803d;
+  --live: #00ff41;
+}
+:root[data-season="dzien-matrixa"] body {
+  background: radial-gradient(ellipse at 50% 0%, #052e16 0%, #020804 70%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+:root[data-season="dzien-matrixa"] .season-screen-overlay {
+  background: repeating-linear-gradient(to bottom, rgba(0, 255, 65, 0.04) 0 1px, transparent 1px 4px);
+}
+
+/* D. DZIEŃ KOMIKSU (25 WRZEŚNIA) */
+:root[data-season="dzien-komiksu"] {
+  --season-accent: #facc15;
+  --season-border: #facc15;
+  --border: rgba(250, 204, 21, 0.55);
+  --border-hover: #ef4444;
+  --live: #facc15;
+  --radius-lg: 6px;
+  --radius-md: 6px;
+}
+:root[data-season="dzien-komiksu"] body {
+  background:
+    radial-gradient(rgba(250, 204, 21, 0.08) 1.5px, transparent 1.5px),
+    radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #09090b 75%);
+  background-size: 16px 16px, 100% 100%;
+}
+:root[data-season="dzien-komiksu"] .panel,
+:root[data-season="dzien-komiksu"] .widget-card,
+:root[data-season="dzien-komiksu"] .site-header,
+:root[data-season="dzien-komiksu"] .page-header {
+  border-width: 2px;
+  box-shadow: 5px 5px 0 rgba(250, 204, 21, 0.72);
+}
+
+/* E. DZIEŃ KSIĄŻKI (23 KWIETNIA — PERGAMIN / KLASYK) */
+:root[data-season="dzien-ksiazki"] {
+  --bg: #1c1712;
+  --surface: rgba(34, 27, 20, 0.9);
+  --surface-hover: rgba(46, 37, 27, 0.95);
+  --border: rgba(214, 184, 134, 0.22);
+  --border-hover: rgba(234, 197, 135, 0.52);
+  --text: #f5ebd6;
+  --text-secondary: #cbb898;
+  --text-muted: #8b795e;
+  --season-accent: #e5c07b;
+  --season-border: rgba(229, 192, 123, 0.42);
+  --live: #e5c07b;
+}
+:root[data-season="dzien-ksiazki"] body {
+  background: radial-gradient(ellipse at 50% 0%, #2d2318 0%, #14100c 75%);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+/* F. DZIEŃ CZEKOLADY (7 LIPCA) */
+:root[data-season="dzien-czekolady"] {
+  --surface: rgba(28, 17, 13, 0.88);
+  --surface-hover: rgba(42, 25, 19, 0.95);
+  --border: rgba(180, 108, 62, 0.25);
+  --border-hover: rgba(245, 158, 11, 0.55);
+  --season-accent: #d97706;
+  --season-border: rgba(217, 119, 6, 0.45);
+  --live: #f59e0b;
+}
+:root[data-season="dzien-czekolady"] body {
+  background: radial-gradient(ellipse at 50% 0%, #3b1f14 0%, #140b08 70%);
+}
+
+/* G. DZIEŃ KOSMONAUTYKI (12 KWIETNIA) */
+:root[data-season="dzien-kosmosu"] {
+  --season-accent: #60a5fa;
+  --season-border: rgba(96, 165, 250, 0.44);
+  --border: rgba(147, 197, 253, 0.16);
+  --border-hover: rgba(192, 132, 252, 0.58);
+  --live: #60a5fa;
+}
+:root[data-season="dzien-kosmosu"] body {
+  background: radial-gradient(ellipse at 50% 0%, #171542 0%, #090d24 45%, #05060a 80%);
+}
+
+/* H. DZIEŃ MUZYKI (21 CZERWCA / 1 PAŹDZIERNIKA) */
+:root[data-season="dzien-muzyki"] {
+  --season-accent: #ec4899;
+  --season-border: rgba(236, 72, 153, 0.44);
+  --border: rgba(236, 72, 153, 0.16);
+  --border-hover: rgba(139, 92, 246, 0.6);
+  --live: #ec4899;
+}
+:root[data-season="dzien-muzyki"] body {
+  background: radial-gradient(ellipse at 50% 0%, #33102b 0%, #150e2b 45%, #08090c 78%);
+}
+
+/* I. PRZESILENIE ZIMOWE / NAJDŁUŻSZA NOC (21 GRUDNIA - lub ręcznie) */
+:root[data-season="najdluzsza-noc"] {
+  --season-accent: #94a3b8;
+  --season-border: rgba(148, 163, 184, 0.36);
+  --border: rgba(148, 163, 184, 0.12);
+  --border-hover: rgba(226, 232, 240, 0.48);
+  --live: #cbd5e1;
+}
+:root[data-season="najdluzsza-noc"] body {
+  background: radial-gradient(ellipse at 50% 0%, #0f172a 0%, #020305 72%);
+}
+
+/* J. ZWYKŁE ŚWIĘTO NIETYPOWE (domyślny styl kosmosu + napis o dniu) */
+:root[data-season="mini-dzien"] {
+  --season-accent: var(--mini-color, #93c5fd);
+  --season-border: rgba(255, 255, 255, 0.16);
+}
+
+/* =========================================================
+   POZOSTAŁE 34 MOTYWY SEZONOWE
    ========================================================= */
 
 /* 1. ŚWIĘTA BOŻEGO NARODZENIA */
@@ -443,9 +951,7 @@ body {
   --border-hover: rgba(248, 113, 113, 0.52);
   --live: #f87171;
 }
-:root[data-season="swieta"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2c1219 0%, #0d131d 42%, #08090c 78%);
-}
+:root[data-season="swieta"] body { background: radial-gradient(ellipse at 50% 0%, #2c1219 0%, #0d131d 42%, #08090c 78%); }
 :root[data-season="swieta"] .panel,
 :root[data-season="swieta"] .widget-card,
 :root[data-season="swieta"] .panel-box {
@@ -457,11 +963,8 @@ body {
   border-top-color: rgba(226, 240, 255, 0.34) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 42px -18px rgba(248, 113, 113, 0.45);
 }
-:root[data-season="swieta"] .season-title-anchor {
-  text-shadow: 0 0 24px rgba(248, 113, 113, 0.3);
-}
 
-/* 2. SYLWESTER / NOWY ROK */
+/* 2. SYLWESTER */
 :root[data-season="sylwester"] {
   --season-accent: #fbbf24;
   --season-border: rgba(251, 191, 36, 0.42);
@@ -469,9 +972,7 @@ body {
   --border-hover: rgba(253, 224, 71, 0.56);
   --live: #fbbf24;
 }
-:root[data-season="sylwester"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2d220d 0%, #12101a 46%, #08090c 76%);
-}
+:root[data-season="sylwester"] body { background: radial-gradient(ellipse at 50% 0%, #2d220d 0%, #12101a 46%, #08090c 76%); }
 :root[data-season="sylwester"] .season-title-anchor {
   background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 38%, #fde68a 52%, #f59e0b 75%, #fef3c7 100%);
   background-size: 220% auto;
@@ -479,327 +980,113 @@ body {
   background-clip: text;
   color: transparent;
   animation: seasonShimmer 5s linear infinite;
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.32));
-}
-:root[data-season="sylwester"] .panel,
-:root[data-season="sylwester"] .widget-card,
-:root[data-season="sylwester"] .panel-box {
-  box-shadow: 0 0 30px -20px rgba(251, 191, 36, 0.42);
 }
 
 /* 3. TRZECH KRÓLI */
-:root[data-season="trzech-kroli"] {
-  --season-accent: #fcd34d;
-  --season-border: rgba(252, 211, 77, 0.36);
-  --border: rgba(252, 211, 77, 0.13);
-  --border-hover: rgba(252, 211, 77, 0.52);
-  --live: #fcd34d;
-}
-:root[data-season="trzech-kroli"] body {
-  background: radial-gradient(ellipse at 50% 0%, #241936 0%, #14121d 44%, #08090c 76%);
-}
-:root[data-season="trzech-kroli"] .season-title-anchor {
-  text-shadow: 0 0 22px rgba(252, 211, 77, 0.36);
-}
+:root[data-season="trzech-kroli"] { --season-accent: #fcd34d; --season-border: rgba(252, 211, 77, 0.36); --border-hover: rgba(252, 211, 77, 0.52); --live: #fcd34d; }
+:root[data-season="trzech-kroli"] body { background: radial-gradient(ellipse at 50% 0%, #241936 0%, #14121d 44%, #08090c 76%); }
 
-/* 4. DZIEŃ BABCI I DZIADKA */
-:root[data-season="dzien-babci-dziadka"] {
+/* 4. URODZINY WOJCIECHA (12.01 — PEŁNE PRZEJĘCIE) */
+:root[data-season="urodziny-wojciecha"] {
   --season-accent: #fbbf24;
-  --season-border: rgba(251, 191, 36, 0.34);
-  --surface: rgba(22, 19, 16, 0.85);
-  --border: rgba(251, 191, 36, 0.13);
-  --border-hover: rgba(251, 191, 36, 0.48);
+  --season-border: rgba(251, 191, 36, 0.48);
+  --border: rgba(251, 191, 36, 0.18);
+  --border-hover: rgba(192, 132, 252, 0.62);
   --live: #fbbf24;
 }
-:root[data-season="dzien-babci-dziadka"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2a1f12 0%, #08090c 70%);
-}
-
-/* 5. DZIEŃ PIZZY */
-:root[data-season="dzien-pizzy"] {
-  --season-accent: #fb923c;
-  --season-border: rgba(251, 146, 60, 0.38);
-  --border: rgba(251, 146, 60, 0.14);
-  --border-hover: rgba(239, 68, 68, 0.52);
-  --live: #fb923c;
-}
-:root[data-season="dzien-pizzy"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2b160e 0%, #140f0c 46%, #08090c 76%);
-}
-:root[data-season="dzien-pizzy"] .season-title-anchor {
-  text-shadow: 0 0 18px rgba(251, 146, 60, 0.35);
-}
-
-/* 6. WALENTYNKI */
-:root[data-season="walentynki"] {
-  --season-accent: #fb7185;
-  --season-border: rgba(251, 113, 133, 0.4);
-  --border: rgba(251, 113, 133, 0.15);
-  --border-hover: rgba(251, 113, 133, 0.56);
-  --live: #fb7185;
-}
-:root[data-season="walentynki"] body {
-  background: radial-gradient(ellipse at 50% 0%, #331020 0%, #08090c 72%);
-}
-:root[data-season="walentynki"] .season-header-anchor {
-  animation: seasonHeartbeat 3.4s ease-in-out infinite;
-}
-:root[data-season="walentynki"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(190, 24, 93, 0.16) 100%);
-}
-
-/* 7. DZIEŃ KOTA */
-:root[data-season="dzien-kota"] {
-  --season-accent: #c084fc;
-  --season-border: rgba(192, 132, 252, 0.38);
-  --border: rgba(192, 132, 252, 0.14);
-  --border-hover: rgba(251, 191, 36, 0.52);
-  --live: #c084fc;
-}
-:root[data-season="dzien-kota"] body {
-  background: radial-gradient(ellipse at 50% 0%, #241533 0%, #08090c 70%);
-}
-:root[data-season="dzien-kota"] .season-title-anchor {
-  text-shadow: 0 0 20px rgba(192, 132, 252, 0.35);
-}
-
-/* 8. TŁUSTY CZWARTEK */
-:root[data-season="tlusty-czwartek"] {
-  --season-accent: #f59e0b;
-  --season-border: rgba(245, 158, 11, 0.38);
-  --surface: rgba(23, 19, 15, 0.85);
-  --border: rgba(245, 158, 11, 0.15);
-  --border-hover: rgba(251, 191, 36, 0.54);
-  --live: #f59e0b;
-}
-:root[data-season="tlusty-czwartek"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2d1f0e 0%, #08090c 70%);
-}
-
-/* 9. DZIEŃ KOBIET */
-:root[data-season="dzien-kobiet"] {
-  --season-accent: #f472b6;
-  --season-border: rgba(244, 114, 182, 0.38);
-  --border: rgba(244, 114, 182, 0.14);
-  --border-hover: rgba(244, 114, 182, 0.54);
-  --live: #f472b6;
-}
-:root[data-season="dzien-kobiet"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2e1324 0%, #08090c 70%);
-}
-:root[data-season="dzien-kobiet"] .season-title-anchor {
-  text-shadow: 0 0 20px rgba(244, 114, 182, 0.34);
-}
-
-/* 10. DZIEŃ MĘŻCZYZN */
-:root[data-season="dzien-mezczyzn"] {
-  --season-accent: #60a5fa;
-  --season-border: rgba(96, 165, 250, 0.38);
-  --border: rgba(96, 165, 250, 0.14);
-  --border-hover: rgba(147, 197, 253, 0.52);
-  --live: #60a5fa;
-}
-:root[data-season="dzien-mezczyzn"] body {
-  background: radial-gradient(ellipse at 50% 0%, #101f36 0%, #08090c 70%);
-}
-
-/* 11. DZIEŃ LICZBY PI */
-:root[data-season="dzien-pi"] {
-  --season-accent: #38bdf8;
-  --season-border: rgba(56, 189, 248, 0.38);
-  --border: rgba(56, 189, 248, 0.14);
-  --border-hover: rgba(56, 189, 248, 0.54);
-  --live: #38bdf8;
-}
-:root[data-season="dzien-pi"] body {
-  background: radial-gradient(ellipse at 50% 0%, #0e2238 0%, #08090c 70%);
-}
-:root[data-season="dzien-pi"] .panel-label,
-:root[data-season="dzien-pi"] .widget-label,
-:root[data-season="dzien-pi"] .widget-clock {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-/* 12. WIOSNA */
-:root[data-season="wiosna"] {
-  --season-accent: #4ade80;
-  --season-border: rgba(74, 222, 128, 0.36);
-  --border: rgba(74, 222, 128, 0.13);
-  --border-hover: rgba(74, 222, 128, 0.52);
-  --live: #4ade80;
-}
-:root[data-season="wiosna"] body {
-  background: radial-gradient(ellipse at 50% 0%, #102b1d 0%, #08090c 70%);
-}
-
-/* 13. PRIMA APRILIS — PRZEJĘCIE PRZEZ WOJCIECHA */
-:root[data-season="prima-aprilis"] {
-  --season-accent: #fbbf24;
-  --season-border: rgba(192, 132, 252, 0.44);
-  --border: rgba(192, 132, 252, 0.16);
-  --border-hover: rgba(251, 191, 36, 0.58);
-  --live: #fbbf24;
-}
-:root[data-season="prima-aprilis"] body {
-  background: radial-gradient(ellipse at 50% 0%, #28153b 0%, #17131d 44%, #08090c 76%);
-}
-:root[data-season="prima-aprilis"] .season-header-anchor {
-  padding-top: 34px;
-  box-shadow: 0 0 42px -16px rgba(192, 132, 252, 0.5);
-}
-:root[data-season="prima-aprilis"] .season-title-anchor {
-  transform: rotate(-2.2deg);
-  background: linear-gradient(110deg, #fde68a 0%, #fbbf24 38%, #c084fc 70%, #fde68a 100%);
+:root[data-season="urodziny-wojciecha"] body { background: radial-gradient(ellipse at 50% 0%, #2d1842 0%, #1f170f 44%, #08090c 78%); }
+:root[data-season="urodziny-wojciecha"] .season-header-anchor { padding-top: 44px; box-shadow: 0 0 48px -16px rgba(251, 191, 36, 0.54); }
+:root[data-season="urodziny-wojciecha"] .season-title-anchor {
+  background: linear-gradient(110deg, #fde68a 0%, #fbbf24 34%, #c084fc 66%, #fde68a 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: seasonShimmer 4s linear infinite;
+  animation: seasonShimmer 4.2s linear infinite;
 }
-:root[data-season="prima-aprilis"] .season-title-anchor.april-flip {
-  transform: rotate(180deg);
+
+/* 5. PRIMA APRILIS (01.04 — SZALONY TRYB BEZ WOJCIECHA) */
+:root[data-season="prima-aprilis"] {
+  --season-accent: #a3e635;
+  --season-border: rgba(163, 230, 53, 0.46);
+  --border: rgba(163, 230, 53, 0.18);
+  --border-hover: rgba(244, 63, 94, 0.62);
+  --live: #a3e635;
 }
+:root[data-season="prima-aprilis"] body { background: radial-gradient(ellipse at 50% 0%, #1f2e10 0%, #1f102c 48%, #08090c 78%); }
+:root[data-season="prima-aprilis"] .season-header-anchor { padding-top: 34px; transform: rotate(0.6deg); }
+:root[data-season="prima-aprilis"] .season-title-anchor {
+  transform: rotate(-3deg);
+  text-shadow: -3px 0 rgba(244, 63, 94, 0.7), 3px 0 rgba(163, 230, 53, 0.7);
+}
+:root[data-season="prima-aprilis"] .widget-card:nth-child(odd) { transform: rotate(-0.9deg); }
+:root[data-season="prima-aprilis"] .widget-card:nth-child(even) { transform: rotate(0.9deg); }
 :root[data-season="prima-aprilis"] .project-tile:hover,
-:root[data-season="prima-aprilis"] .widget-card:hover {
-  transform: translateY(-2px) rotate(-1.2deg);
-}
-:root[data-season="prima-aprilis"] .nav-card:hover {
-  transform: translateY(-2px) rotate(0.8deg);
-}
+:root[data-season="prima-aprilis"] .widget-card:hover { transform: translateY(-4px) rotate(-3deg) scale(1.02); }
+:root[data-season="prima-aprilis"] .nav-card:hover { transform: translateY(-2px) rotate(1.5deg); }
 
-/* 14. WIELKANOC */
-:root[data-season="wielkanoc"] {
-  --season-accent: #fde047;
-  --season-border: rgba(253, 224, 71, 0.36);
-  --border: rgba(253, 224, 71, 0.14);
-  --border-hover: rgba(134, 239, 172, 0.54);
-  --live: #86efac;
-}
-:root[data-season="wielkanoc"] body {
-  background: radial-gradient(ellipse at 50% 0%, #242612 0%, #101d16 42%, #08090c 76%);
-}
+/* 6–34 POZOSTAŁE MOTYWY */
+:root[data-season="dzien-babci-dziadka"] { --season-accent: #fbbf24; --season-border: rgba(251, 191, 36, 0.34); --live: #fbbf24; }
+:root[data-season="dzien-babci-dziadka"] body { background: radial-gradient(ellipse at 50% 0%, #2a1f12 0%, #08090c 70%); }
 
-/* 15. DZIEŃ ZIEMI */
-:root[data-season="dzien-ziemi"] {
-  --season-accent: #34d399;
-  --season-border: rgba(52, 211, 153, 0.38);
-  --border: rgba(52, 211, 153, 0.14);
-  --border-hover: rgba(56, 189, 248, 0.54);
-  --live: #34d399;
-}
-:root[data-season="dzien-ziemi"] body {
-  background: radial-gradient(ellipse at 50% 0%, #0c2824 0%, #091822 44%, #08090c 76%);
-}
+:root[data-season="dzien-pizzy"] { --season-accent: #fb923c; --season-border: rgba(251, 146, 60, 0.38); --live: #fb923c; }
+:root[data-season="dzien-pizzy"] body { background: radial-gradient(ellipse at 50% 0%, #2b160e 0%, #08090c 74%); }
 
-/* 16. MAJÓWKA */
-:root[data-season="majowka"] {
-  --season-accent: #ef4444;
-  --season-border: rgba(239, 68, 68, 0.38);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-hover: rgba(239, 68, 68, 0.52);
-  --live: #ef4444;
-}
-:root[data-season="majowka"] body {
-  background: radial-gradient(ellipse at 50% 0%, #261215 0%, #08090c 70%);
-}
+:root[data-season="walentynki"] { --season-accent: #fb7185; --season-border: rgba(251, 113, 133, 0.4); --live: #fb7185; }
+:root[data-season="walentynki"] body { background: radial-gradient(ellipse at 50% 0%, #331020 0%, #08090c 72%); }
+:root[data-season="walentynki"] .season-header-anchor { animation: seasonHeartbeat 3.4s ease-in-out infinite; }
+:root[data-season="walentynki"] .season-screen-overlay { background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(190, 24, 93, 0.16) 100%); }
 
-/* 17. STAR WARS DAY */
-:root[data-season="star-wars"] {
-  --season-accent: #38bdf8;
-  --season-border: rgba(56, 189, 248, 0.42);
-  --border: rgba(56, 189, 248, 0.15);
-  --border-hover: rgba(239, 68, 68, 0.54);
-  --live: #38bdf8;
-}
-:root[data-season="star-wars"] body {
-  background: radial-gradient(ellipse at 50% 0%, #0c1d38 0%, #08090c 72%);
-}
-:root[data-season="star-wars"] .season-title-anchor {
-  letter-spacing: 0.24em;
-  text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
-}
+:root[data-season="dzien-kota"] { --season-accent: #c084fc; --season-border: rgba(192, 132, 252, 0.38); --live: #c084fc; }
+:root[data-season="dzien-kota"] body { background: radial-gradient(ellipse at 50% 0%, #241533 0%, #08090c 70%); }
 
-/* 18. DZIEŃ MATKI */
-:root[data-season="dzien-matki"] {
-  --season-accent: #f472b6;
-  --season-border: rgba(244, 114, 182, 0.38);
-  --border: rgba(244, 114, 182, 0.14);
-  --border-hover: rgba(251, 113, 133, 0.52);
-  --live: #f472b6;
-}
-:root[data-season="dzien-matki"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2b1322 0%, #08090c 70%);
-}
+:root[data-season="tlusty-czwartek"] { --season-accent: #f59e0b; --season-border: rgba(245, 158, 11, 0.38); --live: #f59e0b; }
+:root[data-season="tlusty-czwartek"] body { background: radial-gradient(ellipse at 50% 0%, #2d1f0e 0%, #08090c 70%); }
 
-/* 19. DZIEŃ DZIECKA */
-:root[data-season="dzien-dziecka"] {
-  --season-accent: #38bdf8;
-  --season-border: rgba(56, 189, 248, 0.38);
-  --border: rgba(56, 189, 248, 0.14);
-  --border-hover: rgba(244, 114, 182, 0.54);
-  --live: #38bdf8;
-}
-:root[data-season="dzien-dziecka"] body {
-  background: radial-gradient(ellipse at 50% 0%, #132238 0%, #1d1228 46%, #08090c 78%);
-}
+:root[data-season="dzien-kobiet"] { --season-accent: #f472b6; --season-border: rgba(244, 114, 182, 0.38); --live: #f472b6; }
+:root[data-season="dzien-kobiet"] body { background: radial-gradient(ellipse at 50% 0%, #2e1324 0%, #08090c 70%); }
 
-/* 20. LATO */
-:root[data-season="lato"] {
-  --season-accent: #f59e0b;
-  --season-border: rgba(245, 158, 11, 0.4);
-  --border: rgba(245, 158, 11, 0.14);
-  --border-hover: rgba(251, 191, 36, 0.54);
-  --live: #f59e0b;
-}
-:root[data-season="lato"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2e200d 0%, #08090c 70%);
-}
-:root[data-season="lato"] .season-title-anchor {
-  text-shadow: 0 0 22px rgba(251, 191, 36, 0.38);
-}
+:root[data-season="dzien-mezczyzn"] { --season-accent: #60a5fa; --season-border: rgba(96, 165, 250, 0.38); --live: #60a5fa; }
+:root[data-season="dzien-mezczyzn"] body { background: radial-gradient(ellipse at 50% 0%, #101f36 0%, #08090c 70%); }
 
-/* 21. DZIEŃ OJCA */
-:root[data-season="dzien-ojca"] {
-  --season-accent: #60a5fa;
-  --season-border: rgba(96, 165, 250, 0.38);
-  --border: rgba(96, 165, 250, 0.14);
-  --border-hover: rgba(251, 191, 36, 0.5);
-  --live: #fbbf24;
-}
-:root[data-season="dzien-ojca"] body {
-  background: radial-gradient(ellipse at 50% 0%, #111f36 0%, #08090c 70%);
-}
+:root[data-season="dzien-pi"] { --season-accent: #38bdf8; --season-border: rgba(56, 189, 248, 0.38); --live: #38bdf8; }
+:root[data-season="dzien-pi"] body { background: radial-gradient(ellipse at 50% 0%, #0e2238 0%, #08090c 70%); }
+:root[data-season="dzien-pi"] .panel-label, :root[data-season="dzien-pi"] .widget-label { font-family: ui-monospace, monospace; }
 
-/* 22. NOC PERSEIDÓW */
-:root[data-season="perseidy"] {
-  --season-accent: #818cf8;
-  --season-border: rgba(129, 140, 248, 0.4);
-  --border: rgba(129, 140, 248, 0.15);
-  --border-hover: rgba(165, 180, 252, 0.56);
-  --live: #818cf8;
-}
-:root[data-season="perseidy"] body {
-  background: radial-gradient(ellipse at 50% 0%, #181338 0%, #08090c 72%);
-}
-:root[data-season="perseidy"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 45%, transparent 56%, rgba(30, 27, 75, 0.32) 100%);
-}
+:root[data-season="wiosna"] { --season-accent: #4ade80; --season-border: rgba(74, 222, 128, 0.36); --live: #4ade80; }
+:root[data-season="wiosna"] body { background: radial-gradient(ellipse at 50% 0%, #102b1d 0%, #08090c 70%); }
 
-/* 23. URODZINY MECEPY (27 VIII) */
-:root[data-season="urodziny"] {
-  --season-accent: #fbbf24;
-  --season-border: rgba(251, 191, 36, 0.46);
-  --border: rgba(251, 191, 36, 0.18);
-  --border-hover: rgba(167, 139, 250, 0.62);
-  --live: #fbbf24;
-}
-:root[data-season="urodziny"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2a183c 0%, #1c1512 42%, #08090c 78%);
-}
-:root[data-season="urodziny"] .season-header-anchor {
-  padding-top: 32px;
-  box-shadow: 0 0 46px -18px rgba(251, 191, 36, 0.52);
-}
+:root[data-season="wielkanoc"] { --season-accent: #fde047; --season-border: rgba(253, 224, 71, 0.36); --live: #86efac; }
+:root[data-season="wielkanoc"] body { background: radial-gradient(ellipse at 50% 0%, #242612 0%, #101d16 42%, #08090c 76%); }
+
+:root[data-season="dzien-ziemi"] { --season-accent: #34d399; --season-border: rgba(52, 211, 153, 0.38); --live: #34d399; }
+:root[data-season="dzien-ziemi"] body { background: radial-gradient(ellipse at 50% 0%, #0c2824 0%, #091822 44%, #08090c 76%); }
+
+:root[data-season="majowka"] { --season-accent: #ef4444; --season-border: rgba(239, 68, 68, 0.38); --live: #ef4444; }
+:root[data-season="majowka"] body { background: radial-gradient(ellipse at 50% 0%, #261215 0%, #08090c 70%); }
+
+:root[data-season="star-wars"] { --season-accent: #38bdf8; --season-border: rgba(56, 189, 248, 0.42); --live: #38bdf8; }
+:root[data-season="star-wars"] body { background: radial-gradient(ellipse at 50% 0%, #0c1d38 0%, #08090c 72%); }
+:root[data-season="star-wars"] .season-title-anchor { letter-spacing: 0.24em; text-shadow: 0 0 18px rgba(56, 189, 248, 0.55); }
+
+:root[data-season="dzien-matki"] { --season-accent: #f472b6; --season-border: rgba(244, 114, 182, 0.38); --live: #f472b6; }
+:root[data-season="dzien-matki"] body { background: radial-gradient(ellipse at 50% 0%, #2b1322 0%, #08090c 70%); }
+
+:root[data-season="dzien-dziecka"] { --season-accent: #38bdf8; --season-border: rgba(56, 189, 248, 0.38); --live: #38bdf8; }
+:root[data-season="dzien-dziecka"] body { background: radial-gradient(ellipse at 50% 0%, #132238 0%, #1d1228 46%, #08090c 78%); }
+
+:root[data-season="lato"] { --season-accent: #f59e0b; --season-border: rgba(245, 158, 11, 0.4); --live: #f59e0b; }
+:root[data-season="lato"] body { background: radial-gradient(ellipse at 50% 0%, #2e200d 0%, #08090c 70%); }
+
+:root[data-season="dzien-ojca"] { --season-accent: #60a5fa; --season-border: rgba(96, 165, 250, 0.38); --live: #fbbf24; }
+:root[data-season="dzien-ojca"] body { background: radial-gradient(ellipse at 50% 0%, #111f36 0%, #08090c 70%); }
+
+:root[data-season="perseidy"] { --season-accent: #818cf8; --season-border: rgba(129, 140, 248, 0.4); --live: #818cf8; }
+:root[data-season="perseidy"] body { background: radial-gradient(ellipse at 50% 0%, #181338 0%, #08090c 72%); }
+
+:root[data-season="urodziny"] { --season-accent: #fbbf24; --season-border: rgba(251, 191, 36, 0.46); --live: #fbbf24; }
+:root[data-season="urodziny"] body { background: radial-gradient(ellipse at 50% 0%, #2a183c 0%, #1c1512 42%, #08090c 78%); }
+:root[data-season="urodziny"] .season-header-anchor { padding-top: 32px; box-shadow: 0 0 46px -18px rgba(251, 191, 36, 0.52); }
 :root[data-season="urodziny"] .season-title-anchor {
   background: linear-gradient(110deg, #fde68a 0%, #fbbf24 30%, #c084fc 60%, #fde68a 100%);
   background-size: 240% auto;
@@ -807,258 +1094,99 @@ body {
   background-clip: text;
   color: transparent;
   animation: seasonShimmer 4.5s linear infinite;
-  filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.35));
-}
-:root[data-season="urodziny"] .project-tile.active:hover,
-:root[data-season="urodziny"] .nav-card:hover,
-:root[data-season="urodziny"] .widget-card:hover {
-  box-shadow: 0 12px 30px -14px rgba(251, 191, 36, 0.38);
 }
 
-/* 24. DZIEŃ GRACZA */
-:root[data-season="dzien-gracza"] {
-  --season-accent: #22d3ee;
-  --season-border: rgba(34, 211, 238, 0.42);
-  --border: rgba(34, 211, 238, 0.15);
-  --border-hover: rgba(232, 121, 249, 0.6);
-  --live: #22d3ee;
-}
-:root[data-season="dzien-gracza"] body {
-  background: radial-gradient(ellipse at 50% 0%, #12223a 0%, #1a0f26 42%, #08090c 78%);
-}
-:root[data-season="dzien-gracza"] .season-header-anchor {
-  animation: seasonRgbGlow 6s linear infinite;
-}
-:root[data-season="dzien-gracza"] .season-screen-overlay {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(34, 211, 238, 0.022) 0px,
-    rgba(34, 211, 238, 0.022) 1px,
-    transparent 1px,
-    transparent 5px
-  );
-}
+:root[data-season="dzien-gracza"] { --season-accent: #22d3ee; --season-border: rgba(34, 211, 238, 0.42); --live: #22d3ee; }
+:root[data-season="dzien-gracza"] body { background: radial-gradient(ellipse at 50% 0%, #12223a 0%, #1a0f26 42%, #08090c 78%); }
+:root[data-season="dzien-gracza"] .season-header-anchor { animation: seasonRgbGlow 6s linear infinite; }
 
-/* 25. DZIEŃ PROGRAMISTY */
-:root[data-season="programista"] {
-  --season-accent: #22c55e;
-  --season-border: rgba(34, 197, 94, 0.42);
-  --border: rgba(34, 197, 94, 0.16);
-  --border-hover: rgba(34, 197, 94, 0.58);
-  --live: #22c55e;
-}
-:root[data-season="programista"] body {
-  background: radial-gradient(ellipse at 50% 0%, #0c2817 0%, #08090c 70%);
-}
-:root[data-season="programista"] .season-title-anchor,
-:root[data-season="programista"] .panel-label,
-:root[data-season="programista"] .widget-label {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-:root[data-season="programista"] .season-title-anchor {
-  text-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
-}
-:root[data-season="programista"] .season-screen-overlay {
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(34, 197, 94, 0.035) 0px,
-    rgba(34, 197, 94, 0.035) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-}
+:root[data-season="programista"] { --season-accent: #22c55e; --season-border: rgba(34, 197, 94, 0.42); --live: #22c55e; }
+:root[data-season="programista"] body { background: radial-gradient(ellipse at 50% 0%, #0c2817 0%, #08090c 70%); }
+:root[data-season="programista"] .season-title-anchor, :root[data-season="programista"] .panel-label { font-family: ui-monospace, monospace; }
+:root[data-season="programista"] .season-screen-overlay { background: repeating-linear-gradient(to bottom, rgba(34, 197, 94, 0.035) 0 1px, transparent 1px 4px); }
 
-/* 26. JESIEŃ */
-:root[data-season="jesien"] {
-  --season-accent: #fb923c;
-  --season-border: rgba(251, 146, 60, 0.38);
-  --surface: rgba(21, 17, 15, 0.85);
-  --border: rgba(251, 146, 60, 0.14);
-  --border-hover: rgba(251, 146, 60, 0.52);
-  --live: #fb923c;
-}
-:root[data-season="jesien"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2c180d 0%, #08090c 72%);
-}
-:root[data-season="jesien"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(154, 52, 18, 0.16) 100%);
-}
+:root[data-season="jesien"] { --season-accent: #fb923c; --season-border: rgba(251, 146, 60, 0.38); --live: #fb923c; }
+:root[data-season="jesien"] body { background: radial-gradient(ellipse at 50% 0%, #2c180d 0%, #08090c 72%); }
 
-/* 27. DZIEŃ CHŁOPAKA */
-:root[data-season="dzien-chlopaka"] {
-  --season-accent: #38bdf8;
-  --season-border: rgba(56, 189, 248, 0.4);
-  --border: rgba(56, 189, 248, 0.14);
-  --border-hover: rgba(96, 165, 250, 0.56);
-  --live: #38bdf8;
-}
-:root[data-season="dzien-chlopaka"] body {
-  background: radial-gradient(ellipse at 50% 0%, #0e2138 0%, #08090c 70%);
-}
-:root[data-season="dzien-chlopaka"] .season-title-anchor {
-  text-shadow: 0 0 18px rgba(56, 189, 248, 0.42);
-}
+:root[data-season="dzien-chlopaka"] { --season-accent: #38bdf8; --season-border: rgba(56, 189, 248, 0.4); --live: #38bdf8; }
+:root[data-season="dzien-chlopaka"] body { background: radial-gradient(ellipse at 50% 0%, #0e2138 0%, #08090c 70%); }
 
-/* 28. DZIEŃ KAWY */
-:root[data-season="dzien-kawy"] {
-  --season-accent: #d97706;
-  --season-border: rgba(217, 119, 6, 0.4);
-  --surface: rgba(22, 17, 14, 0.87);
-  --surface-hover: rgba(33, 25, 20, 0.95);
-  --border: rgba(217, 119, 6, 0.16);
-  --border-hover: rgba(245, 158, 11, 0.54);
-  --live: #d97706;
-}
-:root[data-season="dzien-kawy"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2a1b10 0%, #120d0a 46%, #08090c 78%);
-}
+:root[data-season="dzien-kawy"] { --season-accent: #d97706; --season-border: rgba(217, 119, 6, 0.4); --surface: rgba(22, 17, 14, 0.87); --live: #d97706; }
+:root[data-season="dzien-kawy"] body { background: radial-gradient(ellipse at 50% 0%, #2a1b10 0%, #120d0a 46%, #08090c 78%); }
 
-/* 29. HALLOWEEN */
-:root[data-season="halloween"] {
-  --season-accent: #f97316;
-  --season-border: rgba(249, 115, 22, 0.42);
-  --border: rgba(249, 115, 22, 0.16);
-  --border-hover: rgba(168, 85, 247, 0.58);
-  --live: #f97316;
-}
-:root[data-season="halloween"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2d140a 0%, #170d22 44%, #08090c 78%);
-}
-:root[data-season="halloween"] .season-title-anchor {
-  animation: seasonSpookyFlicker 6s ease-in-out infinite;
-}
-:root[data-season="halloween"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(20, 6, 28, 0.55) 100%);
-}
-:root[data-season="halloween"] .panel,
-:root[data-season="halloween"] .widget-card,
-:root[data-season="halloween"] .panel-box {
-  box-shadow: 0 0 28px -20px rgba(249, 115, 22, 0.42);
-}
+:root[data-season="halloween"] { --season-accent: #f97316; --season-border: rgba(249, 115, 22, 0.42); --border-hover: rgba(168, 85, 247, 0.58); --live: #f97316; }
+:root[data-season="halloween"] body { background: radial-gradient(ellipse at 50% 0%, #2d140a 0%, #170d22 44%, #08090c 78%); }
+:root[data-season="halloween"] .season-title-anchor { animation: seasonSpookyFlicker 6s ease-in-out infinite; }
+:root[data-season="halloween"] .season-screen-overlay { background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(20, 6, 28, 0.55) 100%); }
 
-/* 30. ŚWIĘTO NIEPODLEGŁOŚCI */
-:root[data-season="niepodleglosc"] {
-  --season-accent: #ef4444;
-  --season-border: rgba(239, 68, 68, 0.4);
-  --border: rgba(255, 255, 255, 0.13);
-  --border-hover: rgba(239, 68, 68, 0.56);
-  --live: #ef4444;
-}
-:root[data-season="niepodleglosc"] body {
-  background: radial-gradient(ellipse at 50% 0%, #291115 0%, #08090c 70%);
-}
+:root[data-season="niepodleglosc"] { --season-accent: #ef4444; --season-border: rgba(239, 68, 68, 0.4); --live: #ef4444; }
+:root[data-season="niepodleglosc"] body { background: radial-gradient(ellipse at 50% 0%, #291115 0%, #08090c 70%); }
 
-/* 31. DZIEŃ MISIA (25 XI) */
-:root[data-season="dzien-misia"] {
-  --season-accent: #e09f5a;
-  --season-border: rgba(224, 159, 90, 0.44);
-  --surface: rgba(23, 18, 15, 0.86);
-  --surface-hover: rgba(34, 26, 21, 0.95);
-  --border: rgba(224, 159, 90, 0.16);
-  --border-hover: rgba(245, 185, 113, 0.56);
-  --live: #e09f5a;
-}
-:root[data-season="dzien-misia"] body {
-  background: radial-gradient(ellipse at 50% 0%, #301f12 0%, #140f0c 46%, #08090c 78%);
-}
-:root[data-season="dzien-misia"] .season-title-anchor {
-  text-shadow: 0 0 20px rgba(224, 159, 90, 0.35);
-}
+:root[data-season="dzien-misia"] { --season-accent: #e09f5a; --season-border: rgba(224, 159, 90, 0.44); --surface: rgba(23, 18, 15, 0.86); --live: #e09f5a; }
+:root[data-season="dzien-misia"] body { background: radial-gradient(ellipse at 50% 0%, #301f12 0%, #140f0c 46%, #08090c 78%); }
 
-/* 32. ANDRZEJKI */
-:root[data-season="andrzejki"] {
-  --season-accent: #a78bfa;
-  --season-border: rgba(167, 139, 250, 0.4);
-  --border: rgba(167, 139, 250, 0.15);
-  --border-hover: rgba(192, 132, 252, 0.55);
-  --live: #a78bfa;
-}
-:root[data-season="andrzejki"] body {
-  background: radial-gradient(ellipse at 50% 0%, #22153a 0%, #08090c 72%);
-}
-:root[data-season="andrzejki"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(88, 28, 135, 0.22) 100%);
-}
-:root[data-season="andrzejki"] .season-title-anchor {
-  text-shadow: 0 0 22px rgba(167, 139, 250, 0.45);
-}
+:root[data-season="andrzejki"] { --season-accent: #a78bfa; --season-border: rgba(167, 139, 250, 0.4); --live: #a78bfa; }
+:root[data-season="andrzejki"] body { background: radial-gradient(ellipse at 50% 0%, #22153a 0%, #08090c 72%); }
 
-/* 33. PIĄTEK 13-TEGO */
-:root[data-season="piatek-13"] {
-  --season-accent: #dc2626;
-  --season-border: rgba(220, 38, 38, 0.44);
-  --border: rgba(220, 38, 38, 0.16);
-  --border-hover: rgba(239, 68, 68, 0.6);
-  --live: #dc2626;
-}
-:root[data-season="piatek-13"] body {
-  background: radial-gradient(ellipse at 50% 0%, #2d0c11 0%, #08090c 70%);
-}
-:root[data-season="piatek-13"] .season-screen-overlay {
-  background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(127, 29, 29, 0.28) 100%);
-}
-:root[data-season="piatek-13"] .season-title-anchor {
-  animation: seasonFridayGlitch 7s ease-in-out infinite;
-}
+:root[data-season="piatek-13"] { --season-accent: #dc2626; --season-border: rgba(220, 38, 38, 0.44); --live: #dc2626; }
+:root[data-season="piatek-13"] body { background: radial-gradient(ellipse at 50% 0%, #2d0c11 0%, #08090c 70%); }
+:root[data-season="piatek-13"] .season-screen-overlay { background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(127, 29, 29, 0.28) 100%); }
+:root[data-season="piatek-13"] .season-title-anchor { animation: seasonFridayGlitch 7s ease-in-out infinite; }
 
-/* --- ANIMACJE MOTYWÓW --- */
+/* --- ANIMACJE --- */
 @keyframes seasonBulbTwinkle {
   0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
   50% { opacity: 0.42; filter: none; }
 }
-
 @keyframes seasonShimmer {
   0% { background-position: 0% center; }
   100% { background-position: 220% center; }
 }
-
+@keyframes seasonSpin360 {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(357deg); }
+}
+@keyframes seasonQuake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(5px, -3px); }
+  75% { transform: translate(-4px, -2px); }
+}
+@keyframes seasonEq {
+  0% { height: 4px; }
+  100% { height: 22px; }
+}
 @keyframes seasonBlink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
-
 @keyframes seasonCatBlink {
   0%, 88%, 100% { transform: scaleY(1); opacity: 0.72; }
   92% { transform: scaleY(0.12); opacity: 0.25; }
   96% { transform: scaleY(1); opacity: 0.72; }
 }
-
 @keyframes seasonAuroraShift {
   0% { opacity: 0.65; transform: translateX(-3%); }
   100% { opacity: 1; transform: translateX(3%); }
 }
-
 @keyframes seasonHeartbeat {
   0%, 100% { box-shadow: 0 0 34px -18px rgba(251, 113, 133, 0.35); }
   14% { box-shadow: 0 0 48px -12px rgba(251, 113, 133, 0.68); }
   28% { box-shadow: 0 0 34px -18px rgba(251, 113, 133, 0.35); }
   42% { box-shadow: 0 0 44px -14px rgba(251, 113, 133, 0.58); }
 }
-
 @keyframes seasonSpookyFlicker {
   0%, 92%, 100% { text-shadow: 0 0 20px rgba(249, 115, 22, 0.42); opacity: 1; }
-  94% { text-shadow: 0 0 6px rgba(168, 85, 247, 0.3); opacity: 0.82; }
+  94% { opacity: 0.82; }
   96% { text-shadow: 0 0 26px rgba(249, 115, 22, 0.65); opacity: 1; }
-  98% { opacity: 0.88; }
 }
-
 @keyframes seasonFridayGlitch {
   0%, 94%, 100% { text-shadow: 0 0 18px rgba(220, 38, 38, 0.5); transform: translate(0, 0); }
   95% { text-shadow: -2px 0 #dc2626, 2px 0 #f3f4f6; transform: translate(-1px, 0); }
   97% { text-shadow: 2px 0 #dc2626, -2px 0 #991b1b; transform: translate(1px, 0); }
 }
-
 @keyframes seasonRgbGlow {
-  0%, 100% {
-    border-color: rgba(34, 211, 238, 0.45);
-    box-shadow: 0 0 38px -18px rgba(34, 211, 238, 0.55);
-  }
-  33% {
-    border-color: rgba(232, 121, 249, 0.45);
-    box-shadow: 0 0 38px -18px rgba(232, 121, 249, 0.55);
-  }
-  66% {
-    border-color: rgba(129, 140, 248, 0.45);
-    box-shadow: 0 0 38px -18px rgba(129, 140, 248, 0.55);
-  }
+  0%, 100% { border-color: rgba(34, 211, 238, 0.45); box-shadow: 0 0 38px -18px rgba(34, 211, 238, 0.55); }
+  33% { border-color: rgba(232, 121, 249, 0.45); box-shadow: 0 0 38px -18px rgba(232, 121, 249, 0.55); }
+  66% { border-color: rgba(129, 140, 248, 0.45); box-shadow: 0 0 38px -18px rgba(129, 140, 248, 0.55); }
 }
