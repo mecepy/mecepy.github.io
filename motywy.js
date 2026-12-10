@@ -121,4 +121,446 @@
     if (m === 6 && d === 21) return 'lato';
     if (m === 6 && d === 23) return 'dzien-ojca';
     if (m === 8 && (d === 12 || d === 13)) return 'perseidy';
-    if (getDayOfYear(now) ===
+    if (getDayOfYear(now) === 256) return 'programista';
+    if (m === 9 && d === 12) return 'dzien-gracza';
+    if (m === 9 && (d === 22 || d === 23)) return 'jesien';
+    if (m === 9 && d === 30) return 'dzien-chlopaka';
+    if (m === 10 && d === 1) return 'dzien-kawy';
+    if (m === 11 && d === 11) return 'niepodleglosc';
+    if (m === 11 && (d === 29 || d === 30)) return 'andrzejki';
+
+    if (d === 13 && now.getDay() === 5) return 'piatek-13';
+
+    return null;
+  }
+
+  function detectSeason() {
+    const params = new URLSearchParams(window.location.search);
+    const forced = params.get('motyw');
+    if (forced === 'none') return null;
+    if (forced && THEMES[forced]) return forced;
+
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved === '__none__') return null;
+      if (saved && THEMES[saved]) return saved;
+    } catch (e) {}
+
+    return getAutoSeason();
+  }
+
+  // === 4. EFEKTY CZĄSTECZEK (z bezpiecznym czyszczeniem przy zmianie motywu) ===
+  let effectRafId = null;
+  let effectResizeHandler = null;
+
+  function stopEffect() {
+    if (effectRafId !== null) {
+      cancelAnimationFrame(effectRafId);
+      effectRafId = null;
+    }
+    if (effectResizeHandler) {
+      window.removeEventListener('resize', effectResizeHandler);
+      effectResizeHandler = null;
+    }
+    const existing = document.getElementById('seasonCanvas');
+    if (existing) existing.remove();
+  }
+
+  function startEffect(type) {
+    stopEffect();
+    if (!type || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'seasonCanvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;';
+
+    const spaceCanvas = document.getElementById('spaceCanvas');
+    if (spaceCanvas && spaceCanvas.parentNode) {
+      spaceCanvas.parentNode.insertBefore(canvas, spaceCanvas.nextSibling);
+    } else {
+      document.body.insertBefore(canvas, document.body.firstChild);
+    }
+
+    const ctx = canvas.getContext('2d');
+    let w = 0;
+    let h = 0;
+    let items = [];
+    let bursts = [];
+
+    function initItems() {
+      const count = type === 'snow' ? 60 : type === 'confetti' ? 46 : type === 'binary' || type === 'pi' ? 28 : 34;
+      const palette =
+        type === 'confetti' ? ['#fbbf24', '#a78bfa', '#60a5fa', '#34d399', '#f472b6'] :
+        type === 'petals' ? ['#fbcfe8', '#f9a8d4', '#86efac'] :
+        type === 'leaves' ? ['#fb923c', '#f59e0b', '#ea580c'] :
+        type === 'easter' ? ['#fde047', '#86efac', '#f9a8d4'] :
+        ['#ffffff'];
+
+      items = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 1.2,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: type === 'embers' || type === 'hearts' || type === 'sparkles' ? -(Math.random() * 0.8 + 0.3) : (Math.random() * 1.1 + 0.45),
+        alpha: Math.random() * 0.55 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        char: type === 'pi' ? 'π' : (Math.random() > 0.5 ? '1' : '0')
+      }));
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = document.documentElement.clientWidth || window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initItems();
+    }
+
+    function spawnFirework() {
+      const cx = w * (0.15 + Math.random() * 0.7);
+      const cy = h * (0.12 + Math.random() * 0.4);
+      const colors = ['251,191,36', '244,114,182', '96,165,250', '167,139,250', '255,255,255'];
+      const col = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 28; i++) {
+        const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
+        const spd = 1.2 + Math.random() * 3.2;
+        bursts.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, col });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+
+      if (type === 'fireworks') {
+        if (Math.random() < 0.025) spawnFirework();
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const p = bursts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.03;
+          p.life -= 0.015;
+          if (p.life <= 0) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(${p.col}, ${p.life * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        effectRafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      if (type === 'meteors') {
+        if (Math.random() < 0.06) {
+          bursts.push({
+            x: Math.random() * w * 1.1,
+            y: -15,
+            vx: -(6 + Math.random() * 5),
+            vy: 8 + Math.random() * 6,
+            life: 1
+          });
+        }
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const m = bursts[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= 0.018;
+          if (m.life <= 0) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = `rgba(199, 210, 254, ${m.life * 0.75})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6);
+          ctx.stroke();
+        }
+        effectRafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      for (const p of items) {
+        p.phase += 0.02;
+        p.x += p.vx + Math.sin(p.phase) * 0.35;
+        p.y += p.vy;
+        p.rot += 0.02;
+
+        if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+        if (p.x > w + 12) p.x = -12;
+        if (p.x < -12) p.x = w + 12;
+
+        if (type === 'snow') {
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'embers') {
+          ctx.fillStyle = `rgba(249, 115, 22, ${p.alpha * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'fireflies' || type === 'sparkles') {
+          const glow = 0.2 + (Math.sin(p.phase * 2) + 1) * 0.32;
+          ctx.fillStyle = type === 'sparkles' ? `rgba(251, 224, 150, ${glow})` : `rgba(251, 191, 36, ${glow})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'binary' || type === 'pi') {
+          ctx.fillStyle = type === 'pi' ? `rgba(56, 189, 248, ${p.alpha * 0.5})` : `rgba(34, 197, 94, ${p.alpha * 0.55})`;
+          ctx.font = '13px ui-monospace, monospace';
+          ctx.fillText(p.char, p.x, p.y);
+        } else if (type === 'hearts') {
+          ctx.fillStyle = `rgba(251, 113, 133, ${p.alpha * 0.7})`;
+          ctx.font = `${Math.round(p.r * 4.5)}px sans-serif`;
+          ctx.fillText('♥', p.x, p.y);
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha * 0.75;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+          ctx.restore();
+        }
+      }
+
+      effectRafId = requestAnimationFrame(draw);
+    }
+
+    effectResizeHandler = resize;
+    window.addEventListener('resize', resize);
+    resize();
+    effectRafId = requestAnimationFrame(draw);
+  }
+
+  // === 5. AUTOMATYCZNE WYKRYWANIE NAGŁÓWKA I TYTUŁU ===
+  function findTargets() {
+    let header = document.querySelector('.site-header, .page-header');
+    const title = header
+      ? header.querySelector('.site-title, .page-title, h1')
+      : document.querySelector('.site-title, .page-title, h1');
+
+    if (!header && title && title.parentElement) {
+      const parent = title.parentElement;
+      const cs = window.getComputedStyle(parent);
+      const isHorizontalBar = cs.display.includes('flex') && cs.flexDirection === 'row';
+      if (!isHorizontalBar && !parent.classList.contains('topbar') && parent.tagName !== 'NAV' && parent !== document.body) {
+        header = parent;
+      }
+    }
+
+    return { header, title };
+  }
+
+  // === 6. NAKŁADANIE / ZMIANA MOTYWU NA ŻYWO ===
+  let activeSeason = null;
+
+  function applySeason(season) {
+    activeSeason = season && THEMES[season] ? season : null;
+    stopEffect();
+
+    document.querySelectorAll('.season-pill, .season-title-deco').forEach((el) => el.remove());
+    document.querySelectorAll('.season-header-anchor').forEach((el) => el.classList.remove('season-header-anchor'));
+    document.querySelectorAll('.season-title-anchor').forEach((el) => el.classList.remove('season-title-anchor'));
+
+    if (!activeSeason) {
+      document.documentElement.removeAttribute('data-season');
+      return;
+    }
+
+    const cfg = THEMES[activeSeason];
+    document.documentElement.setAttribute('data-season', activeSeason);
+
+    const { header, title } = findTargets();
+
+    if (header) {
+      header.classList.add('season-header-anchor');
+      if (cfg.pl) {
+        const pill = document.createElement('div');
+        pill.className = 'season-pill';
+        pill.dataset.pl = cfg.pl;
+        pill.dataset.en = cfg.en;
+        const lang = localStorage.getItem('mecepy_lang') || 'pl';
+        pill.textContent = lang === 'en' ? cfg.en : cfg.pl;
+        header.appendChild(pill);
+      }
+    }
+
+    if (title) {
+      title.classList.add('season-title-anchor');
+      if (cfg.deco && DECOS[cfg.deco]) {
+        const deco = document.createElement('span');
+        deco.className = 'season-title-deco';
+        deco.setAttribute('aria-hidden', 'true');
+        deco.innerHTML = DECOS[cfg.deco];
+        title.appendChild(deco);
+      }
+    }
+
+    startEffect(cfg.effect);
+  }
+
+  // === 7. UKRYTE MENU WYBORU MOTYWU (kod "motyw" na stronie głównej) ===
+  function initSecretThemePicker() {
+    // Aktywne tylko na stronie głównej
+    if (!document.getElementById('projectsGrid')) return;
+
+    let backdrop = null;
+
+    function getCurrentSelectionMode() {
+      try {
+        const saved = sessionStorage.getItem(STORAGE_KEY);
+        if (saved === '__none__') return '__none__';
+        if (saved && THEMES[saved]) return saved;
+      } catch (e) {}
+      return '__auto__';
+    }
+
+    function updatePickerUI() {
+      if (!backdrop) return;
+      const mode = getCurrentSelectionMode();
+      const lang = localStorage.getItem('mecepy_lang') || 'pl';
+
+      backdrop.querySelectorAll('[data-pl][data-en]').forEach((el) => {
+        el.textContent = lang === 'en' ? el.dataset.en : el.dataset.pl;
+      });
+
+      backdrop.querySelectorAll('.season-picker-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.pick === mode);
+      });
+    }
+
+    function selectTheme(choice) {
+      try {
+        if (choice === '__auto__') {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(STORAGE_KEY, choice);
+        }
+      } catch (e) {}
+
+      if (choice === '__auto__') {
+        applySeason(getAutoSeason());
+      } else if (choice === '__none__') {
+        applySeason(null);
+      } else {
+        applySeason(choice);
+      }
+
+      updatePickerUI();
+    }
+
+    function buildPicker() {
+      if (backdrop) return;
+
+      backdrop = document.createElement('div');
+      backdrop.id = 'seasonPickerBackdrop';
+      backdrop.className = 'season-picker-backdrop';
+      backdrop.innerHTML = `
+        <div class="season-picker-modal" role="dialog" aria-modal="true" aria-label="Wybór motywu">
+          <div class="season-picker-head">
+            <div>
+              <div class="season-picker-title" data-pl="Ukryte menu motywów" data-en="Hidden theme picker">Ukryte menu motywów</div>
+              <div class="season-picker-sub" data-pl="Wybierz dowolny z 33 motywów sezonowych" data-en="Pick any of the 33 seasonal themes">Wybierz dowolny z 33 motywów sezonowych</div>
+            </div>
+            <button type="button" class="season-picker-close" id="seasonPickerClose" aria-label="Zamknij">✕</button>
+          </div>
+          <div class="season-picker-modes">
+            <button type="button" class="season-picker-btn" data-pick="__auto__" style="--btn-accent:#34d399;">
+              <span class="season-picker-dot"></span>
+              <span class="season-picker-name" data-pl="Automatyczny (wg daty)" data-en="Automatic (by date)">Automatyczny (wg daty)</span>
+            </button>
+            <button type="button" class="season-picker-btn" data-pick="__none__" style="--btn-accent:#a1a6b3;">
+              <span class="season-picker-dot"></span>
+              <span class="season-picker-name" data-pl="Domyślny (bez motywu)" data-en="Default (no theme)">Domyślny (bez motywu)</span>
+            </button>
+          </div>
+          <div class="season-picker-grid" id="seasonPickerGrid"></div>
+          <div class="season-picker-foot" data-pl="Wybrany ręcznie motyw działa do zamknięcia karty przeglądarki • Esc aby zamknąć" data-en="Manual theme stays active until you close this tab • Press Esc to close">
+            Wybrany ręcznie motyw działa do zamknięcia karty przeglądarki • Esc aby zamknąć
+          </div>
+        </div>
+      `;
+
+      const grid = backdrop.querySelector('#seasonPickerGrid');
+      Object.entries(THEMES).forEach(([key, cfg]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'season-picker-btn';
+        btn.dataset.pick = key;
+        btn.style.setProperty('--btn-accent', cfg.color || '#f3f4f6');
+        btn.innerHTML = `
+          <span class="season-picker-dot"></span>
+          <span class="season-picker-name" data-pl="${cfg.pl}" data-en="${cfg.en}">${cfg.pl}</span>
+        `;
+        grid.appendChild(btn);
+      });
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          closePicker();
+          return;
+        }
+        const btn = e.target.closest('.season-picker-btn');
+        if (btn) selectTheme(btn.dataset.pick);
+      });
+
+      backdrop.querySelector('#seasonPickerClose').addEventListener('click', closePicker);
+      document.body.appendChild(backdrop);
+    }
+
+    function openPicker() {
+      buildPicker();
+      updatePickerUI();
+      backdrop.classList.add('open');
+    }
+
+    function closePicker() {
+      if (backdrop) backdrop.classList.remove('open');
+    }
+
+    let typedBuffer = '';
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop && backdrop.classList.contains('open')) {
+        closePicker();
+        return;
+      }
+
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.target.closest('input, textarea, select') || e.target.isContentEditable) return;
+
+      if (e.key.length === 1 && /[a-z]/i.test(e.key)) {
+        typedBuffer = (typedBuffer + e.key.toLowerCase()).slice(-10);
+        if (typedBuffer.endsWith('motyw')) {
+          typedBuffer = '';
+          if (backdrop && backdrop.classList.contains('open')) {
+            closePicker();
+          } else {
+            openPicker();
+          }
+        }
+      }
+    });
+  }
+
+  // === 8. START ===
+  function init() {
+    applySeason(detectSeason());
+    initSecretThemePicker();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
