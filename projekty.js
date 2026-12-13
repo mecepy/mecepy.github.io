@@ -20,7 +20,7 @@ window.PROJEKTY = [
     nazwaPL: 'Studio Komend MC',
     nazwaEN: 'MC Command Studio',
     ikona: 'gamepad',
-    link: 'https://mecepy.github.io/Minecraft/', // Dopasuj dokładnie do nazwy repozytorium (wielkość liter ma znaczenie)
+    link: 'https://mecepy.github.io/MC/',
     aktywny: true
   },
   {
