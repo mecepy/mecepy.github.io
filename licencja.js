@@ -1,8 +1,8 @@
 /* ==========================================================================
-   MECEPY — Automatyczna stopka praw autorskich i weryfikacja licencji
+   MECEPY — Automatyczna stopka praw autorskich i weryfikacja licencji (PL/EN)
    Plik: /licencja.js
-   Podpięcie na dowolnej stronie/podstronie przed </body>:
-   <script src="/licencja.js?v=1" defer></script>
+   Podpięcie na stronie głównej: <script src="licencja.js?v=2" defer></script>
+   Podpięcie na podstronach:     <script src="/licencja.js?v=2" defer></script>
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -12,8 +12,7 @@
     domain: 'mecepy.github.io',
     startYear: 2026,
     minVerifyMs: 1800,
-    maxVerifyMs: 2600,
-    tagline: 'Wszelkie prawa zastrzeżone. Strona wolna od reklam i trackerów.'
+    maxVerifyMs: 2600
   };
 
   function pad2(n) {
@@ -31,6 +30,15 @@
       yearRange,
       fullDate: `${day}.${month}.${year}`
     };
+  }
+
+  function getLang() {
+    const activeBtn = document.querySelector('.lang-btn.active[data-lang]');
+    if (activeBtn && activeBtn.dataset.lang) {
+      return activeBtn.dataset.lang.toLowerCase().startsWith('en') ? 'en' : 'pl';
+    }
+    const htmlLang = (document.documentElement.lang || 'pl').toLowerCase();
+    return htmlLang.startsWith('en') ? 'en' : 'pl';
   }
 
   function prefersReducedOrOff() {
@@ -51,18 +59,7 @@
         align-items: center;
         gap: 8px;
         width: 100%;
-      }
-      .mecepy-lic-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 8px 14px;
-      }
-      .mecepy-lic-copy {
-        font-size: 0.75rem;
-        color: var(--text-muted, #686e7e);
-        line-height: 1.45;
+        margin-top: 10px;
       }
       .mecepy-lic-pill {
         position: relative;
@@ -117,14 +114,6 @@
       .mecepy-lic-check {
         color: #10b981;
         animation: mecepyLicPop 0.35s cubic-bezier(0.34, 1.48, 0.64, 1) both;
-      }
-      .mecepy-lic-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #10b981;
-        box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
-        flex-shrink: 0;
       }
       .mecepy-lic-details {
         display: none;
@@ -194,23 +183,29 @@
     );
   }
 
-  function updateCopyrightTextInPlace(container, dateInfo) {
-    // Jeśli stopka ma już istniejące elementy (np. linki na stronie głównej),
-    // aktualizujemy sam węzeł z "©" zamiast niszczyć strukturę stopki.
+  function updateCopyrightYears(container, dateInfo) {
+    const yearRegex = /©\s*\d{4}(?:\s*[–-]\s*\d{4})?/;
+    const replacement = `© ${dateInfo.yearRange}`;
+
+    // Aktualizacja roku w atrybutach dwujęzycznych (data-pl / data-en)
+    container.querySelectorAll('[data-pl], [data-en]').forEach((el) => {
+      ['data-pl', 'data-en'].forEach((attr) => {
+        const val = el.getAttribute(attr);
+        if (val && val.includes('©')) {
+          el.setAttribute(attr, val.replace(yearRegex, replacement));
+        }
+      });
+    });
+
+    // Aktualizacja roku w widocznym tekście stopki
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-    let updated = false;
     let node;
     while ((node = walker.nextNode())) {
+      if (node.parentElement && node.parentElement.closest('.mecepy-lic-wrap')) continue;
       if (node.nodeValue && node.nodeValue.includes('©')) {
-        node.nodeValue = node.nodeValue.replace(
-          /©\s*\d{4}(?:\s*[–-]\s*\d{4})?/,
-          `© ${dateInfo.yearRange}`
-        );
-        updated = true;
-        break;
+        node.nodeValue = node.nodeValue.replace(yearRegex, replacement);
       }
     }
-    return updated;
   }
 
   function mountLicenseFooter() {
@@ -220,34 +215,16 @@
 
     injectStyles();
 
-    const dateInfo = getDateInfo();
-    const hasInteractiveChildren = Boolean(target.querySelector('a, button'));
+    let isVerified = false;
+    updateCopyrightYears(target, getDateInfo());
 
-    let copyEl = null;
     const wrap = document.createElement('div');
     wrap.className = 'mecepy-lic-wrap';
-
-    const row = document.createElement('div');
-    row.className = 'mecepy-lic-row';
-
-    if (!hasInteractiveChildren) {
-      // Czysta tekstowa stopka (np. Karcianka i standardowe podstrony)
-      target.textContent = '';
-      copyEl = document.createElement('span');
-      copyEl.className = 'mecepy-lic-copy';
-      copyEl.textContent = `© ${dateInfo.yearRange} ${CONFIG.owner}. ${CONFIG.tagline}`;
-      row.appendChild(copyEl);
-    } else {
-      // Stopka z linkami/przyciskami — zachowujemy ją nienaruszoną i aktualizujemy rok w tekście
-      updateCopyrightTextInPlace(target, dateInfo);
-      wrap.style.marginTop = '8px';
-    }
 
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.className = 'mecepy-lic-pill is-loading';
     pill.setAttribute('aria-expanded', 'false');
-    pill.title = 'Kliknij, aby zobaczyć szczegóły licencji';
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'mecepy-lic-icon';
@@ -255,63 +232,84 @@
 
     const textSpan = document.createElement('span');
     textSpan.className = 'mecepy-lic-text';
-    textSpan.textContent = 'Weryfikacja licencji...';
 
     pill.appendChild(iconSpan);
     pill.appendChild(textSpan);
-    row.appendChild(pill);
 
     const details = document.createElement('div');
     details.className = 'mecepy-lic-details';
     details.setAttribute('role', 'status');
 
-    function renderVerifiedState(info) {
+    function renderText() {
+      const lang = getLang();
+      const info = getDateInfo();
+      updateCopyrightYears(target, info);
+
+      if (!isVerified) {
+        textSpan.textContent = lang === 'en' ? 'Verifying license...' : 'Weryfikacja licencji...';
+        pill.title = lang === 'en' ? 'Checking copyright status' : 'Sprawdzanie statusu praw autorskich';
+        return;
+      }
+
+      textSpan.textContent = lang === 'en'
+        ? `License active • ${info.fullDate}`
+        : `Licencja aktywna • ${info.fullDate}`;
+      pill.title = lang === 'en'
+        ? 'Click to view license details'
+        : 'Kliknij, aby zobaczyć szczegóły licencji';
+
+      details.innerHTML = lang === 'en'
+        ? `<strong>Copyright active</strong> as of <strong>${info.fullDate}</strong> (year ${info.year}). Owner: <strong>${CONFIG.owner}</strong> (${CONFIG.domain}) — code, visual design, and assets protected under repository license.`
+        : `<strong>Prawa autorskie aktualne</strong> na dzień <strong>${info.fullDate}</strong> (rok ${info.year}). Właściciel: <strong>${CONFIG.owner}</strong> (${CONFIG.domain}) — kod, projekt wizualny i materiały chronione licencją repozytorium.`;
+    }
+
+    function markVerified() {
+      isVerified = true;
       pill.classList.remove('is-loading');
       pill.classList.add('is-verified');
       iconSpan.innerHTML = getVerifiedSVG();
-      textSpan.textContent = `Licencja aktywna • ${info.fullDate}`;
-
-      if (copyEl) {
-        copyEl.textContent = `© ${info.yearRange} ${CONFIG.owner}. ${CONFIG.tagline}`;
-      } else {
-        updateCopyrightTextInPlace(target, info);
-      }
-
-      details.innerHTML =
-        `<strong>Prawa autorskie aktualne</strong> na dzień <strong>${info.fullDate}</strong> (rok ${info.year}). ` +
-        `Właściciel: <strong>${CONFIG.owner}</strong> (${CONFIG.domain}) — kod, projekt wizualny i materiały chronione licencją repozytorium.`;
+      renderText();
     }
 
-    // Zatrzymujemy propagację, żeby kliknięcie pigułki nie odpalało np. easter egga stopki
+    renderText();
+
+    // Blokada propagacji — kliknięcie pigułki nie uruchamia easter egga stopki
     pill.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (pill.classList.contains('is-loading')) return;
+      if (!isVerified) return;
       const isOpen = details.classList.toggle('open');
       pill.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     details.addEventListener('click', (e) => e.stopPropagation());
 
-    wrap.appendChild(row);
+    wrap.appendChild(pill);
     wrap.appendChild(details);
     target.appendChild(wrap);
 
-    // Czas „weryfikacji”: od razu przy wyłączonych animacjach, normalnie 1.8–2.6 s
+    // Synchronizacja z przełącznikiem PL / EN
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTimeout(renderText, 15));
+    });
+    if (typeof MutationObserver !== 'undefined') {
+      const langObs = new MutationObserver(() => renderText());
+      langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
+
+    // Czas weryfikacji: ~1.8–2.6 s (przy anim-off / reduced niemal od razu)
     const delayMs = prefersReducedOrOff()
       ? 250
       : Math.floor(CONFIG.minVerifyMs + Math.random() * (CONFIG.maxVerifyMs - CONFIG.minVerifyMs));
 
-    setTimeout(() => {
-      renderVerifiedState(getDateInfo());
-    }, delayMs);
+    setTimeout(markVerified, delayMs);
 
-    // Automatyczna zmiana daty i roku, jeśli strona zostanie otwarta przez północ
+    // Automatyczne odświeżenie daty i roku o północy
     function scheduleMidnightRefresh() {
       const now = new Date();
       const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
       const msToMidnight = Math.max(1000, nextMidnight.getTime() - now.getTime());
       setTimeout(() => {
-        renderVerifiedState(getDateInfo());
+        renderText();
         scheduleMidnightRefresh();
       }, msToMidnight);
     }
