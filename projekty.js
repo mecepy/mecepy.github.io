@@ -14,14 +14,14 @@ window.PROJEKTY = [
     nazwaEN: 'Tools',
     ikona: 'tools',
     link: 'https://mecepy.github.io/Narzedzia/',
-    aktywny: true // Zmień na true, gdy stworzysz repozytorium Narzedzia
+    aktywny: true
   },
   {
-    nazwaPL: 'Wkrótce',
-    nazwaEN: 'Coming soon',
-    ikona: 'lock',
-    link: '',
-    aktywny: false
+    nazwaPL: 'Studio Komend MC',
+    nazwaEN: 'MC Command Studio',
+    ikona: 'gamepad',
+    link: 'https://mecepy.github.io/Minecraft/', // Dopasuj dokładnie do nazwy repozytorium (wielkość liter ma znaczenie)
+    aktywny: true
   },
   {
     nazwaPL: 'Wkrótce',
