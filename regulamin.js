@@ -2,8 +2,8 @@
    MECEPY — Okienko akceptacji regulaminu i praw autorskich (pierwsza wizyta)
    Plik: /regulamin.js
    Podpięcie w index.html przed </body>:
-   <script src="regulamin.js?v=1" defer></script>
-   (na podstronach w innych repozytoriach: <script src="/regulamin.js?v=1" defer></script>)
+   <script src="regulamin.js?v=2" defer></script>
+   (na podstronach w innych repozytoriach: <script src="/regulamin.js?v=2" defer></script>)
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -26,15 +26,19 @@
           text: 'Pliki źródłowe strony są widoczne w publicznym repozytorium GitHub wyłącznie dlatego, że wymaga tego technicznie darmowy hosting GitHub Pages. Publiczny dostęp do podglądu plików nie oznacza zgody na ich pobieranie, kopiowanie, modyfikowanie ani używanie we własnych projektach — wszystkie prawa autorskie pozostają w pełni zastrzeżone.'
         },
         {
-          heading: '3. Dozwolony użytek osobisty',
+          heading: '3. Wymóg włączonych skryptów i rezygnacja z blokerów',
+          text: 'Strona mecepy.github.io oraz jej podstrony wymagają włączonej obsługi JavaScript i wszystkich lokalnych skryptów do prawidłowego działania (ładowania projektów, motywów, gier, licencji oraz zapisywania ustawień). Akceptując ten regulamin, wyrażasz zgodę na działanie skryptów strony oraz zobowiązujesz się nie używać blokerów skryptów w tej domenie. Próba blokowania wymaganych skryptów lub pamięci lokalnej powoduje automatyczne zresetowanie akceptacji regulaminu i zablokowanie dostępu do strony.'
+        },
+        {
+          heading: '4. Dozwolony użytek osobisty',
           text: 'Strona, gry oraz narzędzia są udostępniane bezpłatnie wyłącznie do prywatnego, niekomercyjnego korzystania w przeglądarce. Zabronione jest podejmowanie działań utrudniających działanie strony lub naruszających bezpieczeństwo innych użytkowników.'
         },
         {
-          heading: '4. Prywatność i dane lokalne',
+          heading: '5. Prywatność i dane lokalne',
           text: 'Strona jest wolna od reklam i nie sprzedaje danych użytkowników. Ustawienia (w tym akceptacja tego regulaminu, motywy i konfiguracja gier) są zapisywane wyłącznie lokalnie w Twojej przeglądarce (localStorage), a statystyki odwiedzin są anonimowe.'
         },
         {
-          heading: '5. Odpowiedzialność i zmiany',
+          heading: '6. Odpowiedzialność i zmiany',
           text: 'Korzystasz ze strony na własną odpowiedzialność. Autor zastrzega sobie prawo do zmiany, czasowego wyłączenia lub usunięcia dowolnych projektów i funkcji bez wcześniejszego powiadomienia.'
         }
       ],
@@ -55,15 +59,19 @@
           text: 'The website files are stored in a public GitHub repository solely because free GitHub Pages hosting requires repositories to be public. Public visibility of these files does not grant any license or permission to copy, reuse, or incorporate them into other projects — all rights remain reserved.'
         },
         {
-          heading: '3. Personal Non-Commercial Use',
+          heading: '3. Required Scripts & No Script Blockers',
+          text: 'The website mecepy.github.io and its subpages require JavaScript and all local scripts to function properly (loading projects, themes, games, license verification, and saving preferences). By accepting these terms, you agree to allow the site’s scripts to run and commit not to use script blockers on this domain. Blocking required scripts or local storage will automatically reset your acceptance and restrict access to the website.'
+        },
+        {
+          heading: '4. Personal Non-Commercial Use',
           text: 'This website, its games, and tools are provided free of charge strictly for personal, non-commercial browser use.'
         },
         {
-          heading: '4. Privacy & Local Storage',
+          heading: '5. Privacy & Local Storage',
           text: 'This site contains no ads and does not sell user data. Preferences (such as terms acceptance, themes, and game settings) are stored locally in your browser (localStorage), and visit counts are anonymous.'
         },
         {
-          heading: '5. Disclaimer & Changes',
+          heading: '6. Disclaimer & Changes',
           text: 'You use this website at your own discretion. The author reserves the right to modify, suspend, or remove any content or features at any time.'
         }
       ],
