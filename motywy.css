@@ -110,7 +110,7 @@ body {
   color: var(--season-accent, #f3f4f6);
   background: rgba(255, 255, 255, 0.045);
   border: 1px solid var(--season-border, rgba(255, 255, 255, 0.14));
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .season-pill.interactive {
@@ -119,8 +119,13 @@ body {
 }
 
 .season-pill.interactive:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 0 18px -6px var(--season-accent, transparent);
   transform: translateY(-1px);
+}
+
+.season-pill.interactive:active {
+  transform: scale(0.96);
 }
 
 .season-pill.countdown-pill {
@@ -181,7 +186,7 @@ body {
 .season-term-cursor {
   display: inline-block;
   margin-left: 3px;
-  color: #22c55e;
+  color: var(--season-accent, #22c55e);
   animation: seasonBlink 1s steps(2, start) infinite;
 }
 
@@ -319,6 +324,58 @@ body {
   opacity: 0.58;
 }
 
+/* Nowe dekoracje nagłówka dla rozszerzonej bazy motywów */
+.season-neon-bar {
+  position: absolute;
+  bottom: 0;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--season-accent, #38bdf8) 25%, #ffffff 50%, var(--season-accent, #38bdf8) 75%, transparent);
+  box-shadow: 0 0 12px var(--season-accent, #38bdf8), 0 0 24px var(--season-border, transparent);
+}
+
+.season-accent-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 22% 0%, var(--dyn-glow, rgba(56, 189, 248, 0.22)), transparent 58%),
+    radial-gradient(ellipse at 78% 100%, var(--dyn-glow, rgba(168, 85, 247, 0.16)), transparent 55%);
+  animation: seasonAuroraShift 7.5s ease-in-out infinite alternate;
+}
+
+.season-wave-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  opacity: 0.42;
+}
+
+.season-radar-ring {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--season-accent, #38bdf8);
+  opacity: 0.55;
+  animation: seasonRadarPulse 2.8s ease-out infinite;
+}
+
+.season-accent-ribbon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--season-accent, #38bdf8), transparent);
+  box-shadow: 0 0 12px var(--season-accent, transparent);
+}
+
 /* Equalizer dla Dnia Muzyki */
 .season-eq-bars {
   position: absolute;
@@ -334,7 +391,7 @@ body {
 .season-eq-bars span {
   width: 4px;
   border-radius: 2px 2px 0 0;
-  background: #ec4899;
+  background: var(--season-accent, #ec4899);
   animation: seasonEq 1.1s ease-in-out infinite alternate;
 }
 .season-eq-bars span:nth-child(2n) { animation-delay: 0.25s; background: #8b5cf6; }
@@ -427,7 +484,7 @@ body {
 
 .season-picker-modal {
   width: 100%;
-  max-width: 720px;
+  max-width: 740px;
   max-height: 86dvh;
   background: #111216;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -501,7 +558,7 @@ body {
 
 .season-picker-modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
   padding: 6px 20px 10px;
 }
@@ -712,7 +769,196 @@ body {
 }
 
 /* =========================================================
-   NOWE MOCNE MOTYWY SPECJALNE (PEŁNA ZMIANA KLIMATU)
+   SILNIK DYNAMICZNYCH MOTYWÓW (165+ NOWYCH MOTYWÓW I STYLÓW)
+   ========================================================= */
+:root[data-season-dyn="1"] body {
+  background: var(--dyn-bg, radial-gradient(ellipse at 50% 0%, #161d2f 0%, #08090c 72%)) !important;
+}
+:root[data-season-dyn="1"] .panel,
+:root[data-season-dyn="1"] .widget-card,
+:root[data-season-dyn="1"] .panel-box {
+  border-top-color: var(--season-border, rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px -22px var(--dyn-glow, transparent);
+}
+:root[data-season-dyn="1"] .season-header-anchor {
+  box-shadow: 0 0 42px -18px var(--dyn-glow, var(--season-accent, transparent));
+}
+
+/* 17 SPECJALNYCH TRYBÓW WIZUALNYCH (data-season-fx) */
+
+/* 1. NEON */
+:root[data-season-fx="neon"] .season-title-anchor {
+  text-shadow: 0 0 14px var(--season-accent), 0 0 32px var(--dyn-glow, var(--season-accent));
+}
+:root[data-season-fx="neon"] .season-header-anchor {
+  box-shadow: 0 0 44px -14px var(--season-accent), inset 0 0 24px -18px var(--season-accent);
+}
+
+/* 2. SHIMMER (metaliczny połysk tytułu) */
+:root[data-season-fx="shimmer"] .season-title-anchor {
+  background: linear-gradient(115deg, #ffffff 0%, var(--season-accent) 38%, #ffffff 54%, var(--season-accent) 78%, #ffffff 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: seasonShimmer 4.6s linear infinite;
+}
+
+/* 3. CRT / TERMINAL */
+:root[data-season-fx="crt"] body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+:root[data-season-fx="crt"] .season-screen-overlay {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 4px);
+}
+:root[data-season-fx="crt"] .season-title-anchor {
+  text-shadow: 0 0 14px var(--season-accent);
+}
+
+/* 4. CYBERPUNK */
+:root[data-season-fx="cyber"] .season-title-anchor {
+  text-shadow: -2px 0 #ec4899, 2px 0 #22d3ee;
+  letter-spacing: 0.16em;
+}
+:root[data-season-fx="cyber"] .panel,
+:root[data-season-fx="cyber"] .widget-card,
+:root[data-season-fx="cyber"] .panel-box {
+  border-color: rgba(34, 211, 238, 0.28);
+  box-shadow: 0 0 26px -14px rgba(236, 72, 153, 0.5), inset 0 1px 0 rgba(34, 211, 238, 0.25);
+}
+:root[data-season-fx="cyber"] .season-screen-overlay {
+  background: repeating-linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 0 1px, transparent 1px 3px);
+}
+
+/* 5. GAMEBOY 1989 (pełna zielona matryca LCD) */
+:root[data-season-fx="gameboy"] {
+  --bg: #0f380f;
+  --surface: rgba(15, 56, 15, 0.92);
+  --surface-solid: #0f380f;
+  --surface-hover: #1b4d1b;
+  --border: rgba(155, 188, 15, 0.38);
+  --border-hover: #9bbc0f;
+  --text: #9bbc0f;
+  --text-secondary: #8bac0f;
+  --text-muted: #558022;
+  --season-accent: #9bbc0f;
+  --season-border: rgba(155, 188, 15, 0.55);
+  --live: #9bbc0f;
+}
+:root[data-season-fx="gameboy"] body {
+  background: linear-gradient(180deg, #1b4d1b 0%, #0f380f 100%) !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+:root[data-season-fx="gameboy"] .season-screen-overlay {
+  background:
+    linear-gradient(rgba(155, 188, 15, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 188, 15, 0.04) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+/* 6. FILM NOIR (czarno-białe kino) */
+:root[data-season-fx="noir"] body {
+  filter: grayscale(1) contrast(1.14);
+}
+:root[data-season-fx="noir"] .season-screen-overlay {
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+/* 7. FROST (lodowy połysk) */
+:root[data-season-fx="frost"] .panel,
+:root[data-season-fx="frost"] .widget-card,
+:root[data-season-fx="frost"] .panel-box {
+  border-top-color: rgba(224, 242, 254, 0.42);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.22), 0 14px 32px -20px rgba(56, 189, 248, 0.45);
+}
+:root[data-season-fx="frost"] .season-screen-overlay {
+  background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(56, 189, 248, 0.14) 100%);
+}
+
+/* 8. LAVA / WULKAN */
+:root[data-season-fx="lava"] .season-header-anchor {
+  animation: seasonLavaPulse 3.8s ease-in-out infinite;
+}
+:root[data-season-fx="lava"] .season-screen-overlay {
+  background: radial-gradient(ellipse at 50% 100%, rgba(234, 88, 12, 0.22), transparent 55%);
+}
+
+/* 9. SAKURA */
+:root[data-season-fx="sakura"] .season-title-anchor {
+  text-shadow: 0 0 16px rgba(244, 114, 182, 0.55);
+}
+:root[data-season-fx="sakura"] .season-screen-overlay {
+  background: radial-gradient(ellipse at 50% 0%, rgba(244, 114, 182, 0.12), transparent 55%);
+}
+
+/* 10. STORM (błyskawice w tle) */
+:root[data-season-fx="storm"] .season-screen-overlay {
+  animation: seasonLightning 8.5s ease-in-out infinite;
+}
+
+/* 11. GOLD (królewskie złoto) */
+:root[data-season-fx="gold"] .season-title-anchor {
+  background: linear-gradient(120deg, #fef3c7 0%, #fbbf24 38%, #fde68a 52%, #d97706 78%, #fef3c7 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: seasonShimmer 4.8s linear infinite;
+}
+
+/* 12. RETRO / SERIF */
+:root[data-season-fx="retro"] body {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+:root[data-season-fx="retro"] .season-screen-overlay {
+  background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(24, 16, 8, 0.42) 100%);
+}
+
+/* 13. COMIC (kreskówkowy kontur) */
+:root[data-season-fx="comic"] .panel,
+:root[data-season-fx="comic"] .widget-card,
+:root[data-season-fx="comic"] .site-header,
+:root[data-season-fx="comic"] .page-header {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 var(--season-border, rgba(250, 204, 21, 0.6));
+}
+
+/* 14. BLUEPRINT */
+:root[data-season-fx="blueprint"] .panel-label,
+:root[data-season-fx="blueprint"] .widget-label,
+:root[data-season-fx="blueprint"] .season-title-anchor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* 15. VAPORWAVE */
+:root[data-season-fx="vapor"] .season-title-anchor {
+  background: linear-gradient(90deg, #22d3ee, #f472b6, #a855f7, #22d3ee);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: seasonShimmer 4s linear infinite;
+}
+:root[data-season-fx="vapor"] .season-header-anchor {
+  animation: seasonRgbGlow 6s linear infinite;
+}
+
+/* 16. MINECRAFT BLOCKY */
+:root[data-season-fx="minecraft"] .panel,
+:root[data-season-fx="minecraft"] .widget-card,
+:root[data-season-fx="minecraft"] .site-header,
+:root[data-season-fx="minecraft"] .panel-box {
+  border-radius: 4px !important;
+  box-shadow: inset 0 2px 0 rgba(74, 222, 128, 0.35), 0 4px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* 17. PULSE */
+:root[data-season-fx="pulse"] .season-header-anchor {
+  animation: seasonAccentPulse 3.6s ease-in-out infinite;
+}
+
+/* =========================================================
+   MOCNE MOTYWY SPECJALNE (PEŁNA ZMIANA KLIMATU — ORYGINAŁ)
    ========================================================= */
 
 /* A. DZIEŃ KOLORU BIAŁEGO (PEŁNY JASNY / BIAŁY MOTYW) */
@@ -909,7 +1155,7 @@ body {
   background: radial-gradient(ellipse at 50% 0%, #171542 0%, #090d24 45%, #05060a 80%);
 }
 
-/* H. DZIEŃ MUZYKI (21 CZERWCA / 1 PAŹDZIERNIKA) */
+/* H. DZIEŃ MUZYKI */
 :root[data-season="dzien-muzyki"] {
   --season-accent: #ec4899;
   --season-border: rgba(236, 72, 153, 0.44);
@@ -921,7 +1167,7 @@ body {
   background: radial-gradient(ellipse at 50% 0%, #33102b 0%, #150e2b 45%, #08090c 78%);
 }
 
-/* I. PRZESILENIE ZIMOWE / NAJDŁUŻSZA NOC (21 GRUDNIA - lub ręcznie) */
+/* I. PRZESILENIE ZIMOWE / NAJDŁUŻSZA NOC */
 :root[data-season="najdluzsza-noc"] {
   --season-accent: #94a3b8;
   --season-border: rgba(148, 163, 184, 0.36);
@@ -933,17 +1179,16 @@ body {
   background: radial-gradient(ellipse at 50% 0%, #0f172a 0%, #020305 72%);
 }
 
-/* J. ZWYKŁE ŚWIĘTO NIETYPOWE (domyślny styl kosmosu + napis o dniu) */
+/* J. ZWYKŁE ŚWIĘTO NIETYPOWE */
 :root[data-season="mini-dzien"] {
   --season-accent: var(--mini-color, #93c5fd);
   --season-border: rgba(255, 255, 255, 0.16);
 }
 
 /* =========================================================
-   POZOSTAŁE 34 MOTYWY SEZONOWE
+   POZOSTAŁE 34 MOTYWY SEZONOWE (ORYGINAŁ)
    ========================================================= */
 
-/* 1. ŚWIĘTA BOŻEGO NARODZENIA */
 :root[data-season="swieta"] {
   --season-accent: #f87171;
   --season-border: rgba(248, 113, 113, 0.36);
@@ -964,7 +1209,6 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 42px -18px rgba(248, 113, 113, 0.45);
 }
 
-/* 2. SYLWESTER */
 :root[data-season="sylwester"] {
   --season-accent: #fbbf24;
   --season-border: rgba(251, 191, 36, 0.42);
@@ -982,11 +1226,9 @@ body {
   animation: seasonShimmer 5s linear infinite;
 }
 
-/* 3. TRZECH KRÓLI */
 :root[data-season="trzech-kroli"] { --season-accent: #fcd34d; --season-border: rgba(252, 211, 77, 0.36); --border-hover: rgba(252, 211, 77, 0.52); --live: #fcd34d; }
 :root[data-season="trzech-kroli"] body { background: radial-gradient(ellipse at 50% 0%, #241936 0%, #14121d 44%, #08090c 76%); }
 
-/* 4. URODZINY WOJCIECHA (12.01 — PEŁNE PRZEJĘCIE) */
 :root[data-season="urodziny-wojciecha"] {
   --season-accent: #fbbf24;
   --season-border: rgba(251, 191, 36, 0.48);
@@ -1005,7 +1247,6 @@ body {
   animation: seasonShimmer 4.2s linear infinite;
 }
 
-/* 5. PRIMA APRILIS (01.04 — SZALONY TRYB BEZ WOJCIECHA) */
 :root[data-season="prima-aprilis"] {
   --season-accent: #a3e635;
   --season-border: rgba(163, 230, 53, 0.46);
@@ -1025,7 +1266,6 @@ body {
 :root[data-season="prima-aprilis"] .widget-card:hover { transform: translateY(-4px) rotate(-3deg) scale(1.02); }
 :root[data-season="prima-aprilis"] .nav-card:hover { transform: translateY(-2px) rotate(1.5deg); }
 
-/* 6–34 POZOSTAŁE MOTYWY */
 :root[data-season="dzien-babci-dziadka"] { --season-accent: #fbbf24; --season-border: rgba(251, 191, 36, 0.34); --live: #fbbf24; }
 :root[data-season="dzien-babci-dziadka"] body { background: radial-gradient(ellipse at 50% 0%, #2a1f12 0%, #08090c 70%); }
 
@@ -1189,4 +1429,22 @@ body {
   0%, 100% { border-color: rgba(34, 211, 238, 0.45); box-shadow: 0 0 38px -18px rgba(34, 211, 238, 0.55); }
   33% { border-color: rgba(232, 121, 249, 0.45); box-shadow: 0 0 38px -18px rgba(232, 121, 249, 0.55); }
   66% { border-color: rgba(129, 140, 248, 0.45); box-shadow: 0 0 38px -18px rgba(129, 140, 248, 0.55); }
+}
+@keyframes seasonRadarPulse {
+  0% { transform: scale(0.4); opacity: 0.8; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes seasonLavaPulse {
+  0%, 100% { box-shadow: 0 0 34px -16px rgba(234, 88, 12, 0.45); }
+  50% { box-shadow: 0 0 54px -12px rgba(249, 115, 22, 0.8); }
+}
+@keyframes seasonLightning {
+  0%, 89%, 93%, 100% { background: transparent; }
+  90% { background: rgba(186, 230, 253, 0.14); }
+  91% { background: transparent; }
+  92% { background: rgba(224, 242, 254, 0.22); }
+}
+@keyframes seasonAccentPulse {
+  0%, 100% { box-shadow: 0 0 32px -18px var(--season-accent, transparent); }
+  50% { box-shadow: 0 0 50px -12px var(--season-accent, transparent); }
 }
