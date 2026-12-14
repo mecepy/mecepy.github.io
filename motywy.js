@@ -12,7 +12,7 @@
     document.head.appendChild(link);
   }
 
-  // === 1. POMOCNICZE FUNKCJE DAT, DŹWIĘKÓW I TOASTÓW ===
+  // === 1. POMOCNICZE FUNKCJE DAT, KOLORÓW, DŹWIĘKÓW I TOASTÓW ===
   function getEasterDate(year) {
     const a = year % 19;
     const b = Math.floor(year / 100);
@@ -36,6 +36,15 @@
     return Math.floor((date - start) / 86400000);
   }
 
+  function hexToRgba(hex, alpha) {
+    const h = String(hex || '#38bdf8').replace('#', '');
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.padEnd(6, '0');
+    const r = parseInt(full.slice(0, 2), 16) || 56;
+    const g = parseInt(full.slice(2, 4), 16) || 189;
+    const b = parseInt(full.slice(4, 6), 16) || 248;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
   function notifyToast(msg) {
     let el = document.getElementById('toast');
     if (!el) {
@@ -47,7 +56,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._seasonToastT);
-    el._seasonToastT = setTimeout(() => el.classList.remove('show'), 3000);
+    el._seasonToastT = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
   let sfxCtx = null;
@@ -71,54 +80,280 @@
     } catch (e) {}
   }
 
-  // === 2. 43 PEŁNE MOTYWY SPECJALNE ===
+  // === 2. 43 ORYGINALNE MOTYWY SPECJALNE (WSZYSTKIE INTERAKTYWNE) ===
   const THEMES = {
     swieta: { pl: 'Wesołych Świąt • Kliknij po śnieżycę', en: 'Merry Christmas • Click for snowstorm', menuPL: 'Święta Bożego Narodzenia', menuEN: 'Christmas', dateLabel: '01–26.12', month: 12, day: 24, color: '#f87171', effect: 'snow', deco: 'santaHat', headerFx: 'lights', countdown: 'xmas', interactive: 'snowstorm', badge: 'Święta' },
     sylwester: { pl: 'Szczęśliwego Nowego Roku', en: 'Happy New Year', menuPL: 'Sylwester i Nowy Rok', menuEN: 'New Year', dateLabel: '27.12–01.01', month: 12, day: 31, color: '#fbbf24', effect: 'fireworks', deco: 'champagne', headerFx: 'goldLine', countdown: 'newyear', interactive: 'firework', badge: 'Live' },
-    'trzech-kroli': { pl: 'Święto Trzech Króli', en: 'Epiphany', dateLabel: '06.01', month: 1, day: 6, color: '#fcd34d', effect: 'sparkles', deco: 'crown', headerFx: 'mysticStars' },
+    'trzech-kroli': { pl: 'Święto Trzech Króli • Odkryj dar', en: 'Epiphany • Reveal a gift', menuPL: 'Święto Trzech Króli', menuEN: 'Epiphany', dateLabel: '06.01', month: 1, day: 6, color: '#fcd34d', effect: 'sparkles', deco: 'crown', headerFx: 'mysticStars', interactive: 'trzechKroli' },
     'urodziny-wojciecha': { pl: 'Dziś urodziny Wojciecha! • Kliknij po konfetti', en: "Wojciech's Birthday! • Click for confetti", menuPL: 'Urodziny Wojciecha', menuEN: "Wojciech's Birthday", dateLabel: '12.01', month: 1, day: 12, color: '#fbbf24', effect: 'wojciechBday', deco: 'wojciechCrown', headerFx: 'wojciechBanner', wojciechMode: true, interactive: 'wojciechBday', badge: '12.01' },
-    'dzien-babci-dziadka': { pl: 'Dzień Babci i Dziadka', en: "Grandparents' Day", dateLabel: '21–22.01', month: 1, day: 21, color: '#fbbf24', effect: 'sparkles', deco: 'flower', headerFx: 'cozyFrame' },
+    'dzien-babci-dziadka': { pl: 'Dzień Babci i Dziadka • Wyślij ciepło', en: "Grandparents' Day • Send warmth", menuPL: 'Dzień Babci i Dziadka', menuEN: "Grandparents' Day", dateLabel: '21–22.01', month: 1, day: 21, color: '#fbbf24', effect: 'sparkles', deco: 'flower', headerFx: 'cozyFrame', interactive: 'babciaDziadek' },
     'dzien-bieli': { pl: 'Dzień Koloru Białego • Kliknij po Flashbang', en: 'White Color Day • Click for Flashbang', menuPL: 'Dzień Koloru Białego', menuEN: 'White Color Day', dateLabel: '02.02', month: 2, day: 2, color: '#e2e8f0', effect: 'snow', deco: 'whiteCube', headerFx: 'cozyFrame', interactive: 'flashbang', badge: 'Biały' },
     'dzien-pizzy': { pl: 'Dzień Pizzy • Kliknij po kawałek', en: 'Pizza Day • Click for a slice', menuPL: 'Międzynarodowy Dzień Pizzy', menuEN: 'International Pizza Day', dateLabel: '09.02', month: 2, day: 9, color: '#fb923c', effect: 'triangles', deco: 'pizza', headerFx: 'pizzaLine', interactive: 'counterPizza' },
     walentynki: { pl: 'Walentynki • Kliknij po deszcz serc', en: "Valentine's Day • Click for hearts", menuPL: 'Walentynki', menuEN: "Valentine's Day", dateLabel: '13–14.02', month: 2, day: 14, color: '#fb7185', effect: 'hearts', deco: 'heart', headerFx: 'roseLine', overlay: true, interactive: 'heartsBurst' },
     'dzien-kota': { pl: 'Światowy Dzień Kota • Kliknij: Miau', en: 'World Cat Day • Click: Meow', menuPL: 'Światowy Dzień Kota', menuEN: 'World Cat Day', dateLabel: '17.02', month: 2, day: 17, color: '#c084fc', effect: 'paws', deco: 'cat', headerFx: 'catEyes', interactive: 'meow' },
     'tlusty-czwartek': { pl: 'Tłusty Czwartek • Zjedz pączka', en: 'Fat Thursday • Eat a donut', menuPL: 'Tłusty Czwartek (ruchome)', menuEN: 'Fat Thursday', dateLabel: 'Ruchome', month: 2, day: 20, color: '#f59e0b', effect: 'sugar', deco: 'donut', headerFx: 'glazeLine', interactive: 'counterDonut' },
-    'dzien-kobiet': { pl: 'Dzień Kobiet', en: "Women's Day", dateLabel: '08.03', month: 3, day: 8, color: '#f472b6', effect: 'petals', deco: 'tulip', headerFx: 'roseLine' },
-    'dzien-mezczyzn': { pl: 'Dzień Mężczyzn', en: "Men's Day", dateLabel: '10.03', month: 3, day: 10, color: '#60a5fa', effect: 'diamonds', deco: 'bowtie', headerFx: 'steelLine' },
+    'dzien-kobiet': { pl: 'Dzień Kobiet • Podaruj tulipana', en: "Women's Day • Gift a tulip", menuPL: 'Dzień Kobiet', menuEN: "Women's Day", dateLabel: '08.03', month: 3, day: 8, color: '#f472b6', effect: 'petals', deco: 'tulip', headerFx: 'roseLine', interactive: 'kobiet' },
+    'dzien-mezczyzn': { pl: 'Dzień Mężczyzn • +100 do stylu', en: "Men's Day • +100 style", menuPL: 'Dzień Mężczyzn', menuEN: "Men's Day", dateLabel: '10.03', month: 3, day: 10, color: '#60a5fa', effect: 'diamonds', deco: 'bowtie', headerFx: 'steelLine', interactive: 'mezczyzn' },
     'dzien-pi': { pl: 'Dzień Liczby Pi • Kliknij po kolejną cyfrę', en: 'Pi Day • Click for next digit', menuPL: 'Dzień Liczby Pi (3.14)', menuEN: 'Pi Day (3.14)', dateLabel: '14.03', month: 3, day: 14, color: '#38bdf8', effect: 'pi', deco: 'pi', headerFx: 'blueprint', interactive: 'piDigits' },
-    wiosna: { pl: 'Pierwszy dzień wiosny', en: 'First day of spring', dateLabel: '20–21.03', month: 3, day: 20, color: '#4ade80', effect: 'petals', deco: 'sprout', headerFx: 'springLine' },
+    wiosna: { pl: 'Pierwszy dzień wiosny • Rozkwitnij', en: 'First day of spring • Bloom', menuPL: 'Pierwszy dzień wiosny', menuEN: 'First day of spring', dateLabel: '20–21.03', month: 3, day: 20, color: '#4ade80', effect: 'petals', deco: 'sprout', headerFx: 'springLine', interactive: 'wiosna' },
     'dzien-matrixa': { pl: 'Dzień Matrixa • Wybierz pigułkę', en: 'Matrix Day • Choose your pill', menuPL: 'Dzień Matrixa', menuEN: 'Matrix Day', dateLabel: '31.03', month: 3, day: 31, color: '#00ff41', effect: 'matrix', deco: 'code', headerFx: 'codeCorner', overlay: true, termCursor: true, interactive: 'matrixPill', badge: 'Matrix' },
     'prima-aprilis': { pl: 'PRIMA APRILIS • ABSOLUTNIE NIE KLIKAJ', en: "APRIL FOOLS' • DO NOT CLICK", menuPL: 'Prima Aprilis (Chaos)', menuEN: "April Fools' (Chaos)", dateLabel: '01.04', month: 4, day: 1, color: '#a3e635', effect: 'april', deco: 'goofy', headerFx: 'aprilBanner', aprilMode: true, countdown: 'midnight', badge: 'Crazy' },
     wielkanoc: { pl: 'Wesołego Alleluja • Szukaj pisanki', en: 'Happy Easter • Hunt an egg', menuPL: 'Wielkanoc (ruchome)', menuEN: 'Easter', dateLabel: 'Ruchome', month: 4, day: 10, color: '#fde047', effect: 'easter', deco: 'egg', headerFx: 'easterLine', interactive: 'eggHunt' },
     'dzien-kosmosu': { pl: 'Dzień Kosmonautyki • Odpal rakietę', en: 'Space Flight Day • Launch rocket', menuPL: 'Dzień Kosmonautyki', menuEN: 'Space Flight Day', dateLabel: '12.04', month: 4, day: 12, color: '#60a5fa', effect: 'meteors', deco: 'rocket', headerFx: 'mysticStars', interactive: 'spaceLaunch', badge: 'Kosmos' },
-    'dzien-ziemi': { pl: 'Międzynarodowy Dzień Ziemi', en: 'Earth Day', dateLabel: '22.04', month: 4, day: 22, color: '#34d399', effect: 'fireflies', deco: 'earth', headerFx: 'aurora' },
+    'dzien-ziemi': { pl: 'Międzynarodowy Dzień Ziemi • Posadź drzewo', en: 'Earth Day • Plant a tree', menuPL: 'Międzynarodowy Dzień Ziemi', menuEN: 'Earth Day', dateLabel: '22.04', month: 4, day: 22, color: '#34d399', effect: 'fireflies', deco: 'earth', headerFx: 'aurora', interactive: 'ziemia' },
     'dzien-ksiazki': { pl: 'Światowy Dzień Książki • Losuj cytat', en: 'World Book Day • Random quote', menuPL: 'Światowy Dzień Książki', menuEN: 'World Book Day', dateLabel: '23.04', month: 4, day: 23, color: '#e5c07b', effect: 'sparkles', deco: 'book', headerFx: 'cozyFrame', interactive: 'bookQuote' },
     majowka: { pl: 'Majówka • Rozpal grilla', en: 'May Holiday • Fire up the grill', menuPL: 'Majówka', menuEN: 'May Holiday', dateLabel: '01–03.05', month: 5, day: 1, color: '#ef4444', effect: 'embers', deco: 'flag', headerFx: 'plRibbon', interactive: 'grill' },
     'star-wars': { pl: 'May the 4th • Zmień stronę Mocy', en: 'May the 4th • Switch Force side', menuPL: 'Dzień Gwiezdnych Wojen', menuEN: 'Star Wars Day', dateLabel: '04.05', month: 5, day: 4, color: '#38bdf8', effect: 'hyperspace', deco: 'starwars', headerFx: 'saber', interactive: 'forceSide', badge: 'Moc' },
-    'dzien-matki': { pl: 'Dzień Matki', en: "Mother's Day", dateLabel: '26.05', month: 5, day: 26, color: '#f472b6', effect: 'hearts', deco: 'tulip', headerFx: 'roseLine' },
+    'dzien-matki': { pl: 'Dzień Matki • Wyślij bukiet', en: "Mother's Day • Send flowers", menuPL: 'Dzień Matki', menuEN: "Mother's Day", dateLabel: '26.05', month: 5, day: 26, color: '#f472b6', effect: 'hearts', deco: 'tulip', headerFx: 'roseLine', interactive: 'matki' },
     'dzien-dziecka': { pl: 'Dzień Dziecka • Wypuść balony', en: "Children's Day • Release balloons", menuPL: 'Dzień Dziecka', menuEN: "Children's Day", dateLabel: '01.06', month: 6, day: 1, color: '#38bdf8', effect: 'balloons', deco: 'balloon', headerFx: 'rainbowLine', interactive: 'confetti' },
-    lato: { pl: 'Pierwszy dzień lata', en: 'First day of summer', dateLabel: '21.06', month: 6, day: 21, color: '#f59e0b', effect: 'fireflies', deco: 'sun', headerFx: 'sunGlow' },
-    'dzien-ojca': { pl: 'Dzień Ojca', en: "Father's Day", dateLabel: '23.06', month: 6, day: 23, color: '#60a5fa', effect: 'sparkles', deco: 'trophy', headerFx: 'goldLine' },
+    lato: { pl: 'Pierwszy dzień lata • Złap promień słońca', en: 'First day of summer • Catch sun', menuPL: 'Pierwszy dzień lata', menuEN: 'First day of summer', dateLabel: '21.06', month: 6, day: 21, color: '#f59e0b', effect: 'fireflies', deco: 'sun', headerFx: 'sunGlow', interactive: 'lato' },
+    'dzien-ojca': { pl: 'Dzień Ojca • Przybij piątkę', en: "Father's Day • High five", menuPL: 'Dzień Ojca', menuEN: "Father's Day", dateLabel: '23.06', month: 6, day: 23, color: '#60a5fa', effect: 'sparkles', deco: 'trophy', headerFx: 'goldLine', interactive: 'ojca' },
     'dzien-czekolady': { pl: 'Dzień Czekolady • Zjedz kostkę', en: 'Chocolate Day • Eat a square', menuPL: 'Światowy Dzień Czekolady', menuEN: 'World Chocolate Day', dateLabel: '07.07', month: 7, day: 7, color: '#d97706', effect: 'sparkles', deco: 'choco', headerFx: 'cozyFrame', interactive: 'counterChoco' },
     perseidy: { pl: 'Noc Perseidów • Pomyśl życzenie', en: 'Perseids Night • Make a wish', menuPL: 'Noc Perseidów', menuEN: 'Perseids Night', dateLabel: '12–13.08', month: 8, day: 12, color: '#818cf8', effect: 'meteors', deco: 'shootingStar', headerFx: 'mysticStars', overlay: true, interactive: 'wish' },
     urodziny: { pl: 'Dziś Mecepy ma urodziny! • Kliknij po konfetti', en: "Mecepy's Birthday! • Click for confetti", menuPL: 'Urodziny Mecepy', menuEN: "Mecepy's Birthday", dateLabel: '27.08', month: 8, day: 27, color: '#fbbf24', effect: 'balloonsConfetti', deco: 'crown', headerFx: 'bunting', countdown: 'midnight', interactive: 'mecepyBday', badge: '27.08' },
     'dzien-gracza': { pl: 'Dzień Gier Wideo • +100 XP', en: 'Video Games Day • +100 XP', menuPL: 'Dzień Gier Wideo', menuEN: 'Video Games Day', dateLabel: '12.09', month: 9, day: 12, color: '#22d3ee', effect: 'pixels', deco: 'gamepad', headerFx: 'pixelGrid', overlay: true, interactive: 'levelUp', badge: 'XP' },
     programista: { pl: 'Dzień Programisty • Kliknij po żart IT', en: "Programmers' Day • Click for dev joke", menuPL: 'Dzień Programisty (0x100)', menuEN: "Programmers' Day", dateLabel: '13.09', month: 9, day: 13, color: '#22c55e', effect: 'binary', deco: 'code', headerFx: 'codeCorner', overlay: true, termCursor: true, interactive: 'devJoke' },
-    jesien: { pl: 'Pierwszy dzień jesieni', en: 'First day of autumn', dateLabel: '22–23.09', month: 9, day: 22, color: '#fb923c', effect: 'leaves', deco: 'leaf', headerFx: 'autumnLine', overlay: true },
+    jesien: { pl: 'Pierwszy dzień jesieni • Zrób szelest liści', en: 'First day of autumn • Rustle leaves', menuPL: 'Pierwszy dzień jesieni', menuEN: 'First day of autumn', dateLabel: '22–23.09', month: 9, day: 22, color: '#fb923c', effect: 'leaves', deco: 'leaf', headerFx: 'autumnLine', overlay: true, interactive: 'jesien' },
     'dzien-komiksu': { pl: 'Dzień Komiksu • Kliknij: POW!', en: 'Comic Book Day • Click: POW!', menuPL: 'Dzień Komiksu', menuEN: 'Comic Book Day', dateLabel: '25.09', month: 9, day: 25, color: '#facc15', effect: 'comic', deco: 'comicStar', headerFx: 'pizzaLine', interactive: 'comicPow', badge: 'Komiks' },
     'dzien-google': { pl: 'Dzień Google • Styl 1998', en: 'Google Day • 1998 Retro Style', menuPL: 'Dzień Google (1998)', menuEN: 'Google Day (1998)', dateLabel: '27.09', month: 9, day: 27, color: '#2563eb', effect: null, googleRetro: true, badge: '1998' },
-    'dzien-chlopaka': { pl: 'Dzień Chłopaka', en: "Boy's Day", dateLabel: '30.09', month: 9, day: 30, color: '#38bdf8', effect: 'sparks', deco: 'bolt', headerFx: 'electricLine' },
+    'dzien-chlopaka': { pl: 'Dzień Chłopaka • Podładuj energię', en: "Boy's Day • Boost energy", menuPL: 'Dzień Chłopaka', menuEN: "Boy's Day", dateLabel: '30.09', month: 9, day: 30, color: '#38bdf8', effect: 'sparks', deco: 'bolt', headerFx: 'electricLine', interactive: 'chlopaka' },
     'dzien-kawy': { pl: 'Dzień Kawy • Dolej espresso', en: 'Coffee Day • Pour espresso', menuPL: 'Międzynarodowy Dzień Kawy', menuEN: 'International Coffee Day', dateLabel: '01.10', month: 10, day: 1, color: '#d97706', effect: 'steam', deco: 'coffee', headerFx: 'cozyFrame', interactive: 'counterCoffee' },
     halloween: { pl: 'Halloween • Kliknij: Cukierek albo psikus', en: 'Halloween • Click: Trick or treat', menuPL: 'Halloween', menuEN: 'Halloween', dateLabel: '25–31.10', month: 10, day: 31, color: '#f97316', effect: 'halloween', deco: 'pumpkin', headerFx: 'cobwebs', overlay: true, countdown: 'halloween', interactive: 'trickOrTreat', badge: 'Spooky' },
-    niepodleglosc: { pl: 'Święto Niepodległości', en: 'Independence Day', dateLabel: '11.11', month: 11, day: 11, color: '#ef4444', effect: 'plSparks', deco: 'cockade', headerFx: 'plRibbon' },
+    niepodleglosc: { pl: 'Święto Niepodległości • Biało-czerwone iskry', en: 'Independence Day • Red-white sparks', menuPL: 'Święto Niepodległości', menuEN: 'Independence Day', dateLabel: '11.11', month: 11, day: 11, color: '#ef4444', effect: 'plSparks', deco: 'cockade', headerFx: 'plRibbon', interactive: 'niepodleglosc' },
     'dzien-muzyki': { pl: 'Światowy Dzień Muzyki • Zagraj bit', en: 'Music Day • Play synth', menuPL: 'Światowy Dzień Muzyki', menuEN: 'World Music Day', dateLabel: '22.11', month: 11, day: 22, color: '#ec4899', effect: 'notes', deco: 'music', headerFx: 'equalizer', interactive: 'playMusic', badge: 'Audio' },
     'dzien-misia': { pl: 'Dzień Pluszowego Misia • Przytul misia', en: 'Teddy Bear Day • Hug the bear', menuPL: 'Dzień Pluszowego Misia', menuEN: 'Teddy Bear Day', dateLabel: '25.11', month: 11, day: 25, color: '#e09f5a', effect: 'paws', deco: 'bear', headerFx: 'cozyFrame', interactive: 'hugBear', badge: 'Miś' },
     andrzejki: { pl: 'Andrzejki • Wylosuj wróżbę', en: "St. Andrew's • Draw a fortune", menuPL: 'Andrzejki', menuEN: "St. Andrew's Day", dateLabel: '29–30.11', month: 11, day: 29, color: '#a78bfa', effect: 'mystic', deco: 'moonKey', headerFx: 'mysticStars', overlay: true, interactive: 'fortune' },
-    'najdluzsza-noc': { pl: 'Najdłuższa noc w roku', en: 'Longest night of the year', dateLabel: '21.12', month: 12, day: 21, color: '#94a3b8', effect: 'meteors', deco: 'moonKey', headerFx: 'mysticStars', badge: 'Noc' },
+    'najdluzsza-noc': { pl: 'Najdłuższa noc w roku • Spadająca gwiazda', en: 'Longest night • Falling star', menuPL: 'Najdłuższa noc w roku', menuEN: 'Longest night of the year', dateLabel: '21.12', month: 12, day: 21, color: '#94a3b8', effect: 'meteors', deco: 'moonKey', headerFx: 'mysticStars', interactive: 'najdluzszaNoc', badge: 'Noc' },
     'piatek-13': { pl: 'Piątek trzynastego • Sprawdź szczęście', en: 'Friday the 13th • Test your luck', menuPL: 'Piątek 13-tego', menuEN: 'Friday the 13th', dateLabel: 'Pt 13.', month: 0, day: 13, color: '#dc2626', effect: 'crimson', deco: 'friday13', headerFx: 'crackCorner', overlay: true, interactive: 'fridayLuck' }
   };
 
-  // === 3. PONAD 100 MAŁYCH ŚWIĄT NIETYPOWYCH (STANDARDOWY MOTYW + NAPIS) ===
+  // === 2B. 165 NOWYCH PEŁNYCH, WIZUALNYCH I INTERAKTYWNYCH MOTYWÓW ===
+  const EXTRA_DEFS = [
+    // STYCZEŃ
+    [1, 5, 'dzien-bitej-smietany', 'Dzień Bitej Śmietany', 'Whipped Cream Day', '#f8fafc', '#242938', 'sugar', 'donut', 'cozyFrame', 'frost', 'counter', 'Nałożono porcji bitej śmietany: {n} 🍦', 'Słodki'],
+    [1, 9, 'dzien-elektrycznosci', 'Dzień Elektryczności Statycznej', 'Static Electricity Day', '#38bdf8', '#0c2340', 'sparks', 'bolt', 'electricLine', 'neon', 'boost', 'BZZT! Ładunek elektrostatyczny #{n}00 V! ⚡', 'Prąd'],
+    [1, 13, 'dzien-gumowej-kaczuszki', 'Dzień Gumowej Kaczuszki', 'Rubber Duck Day', '#facc15', '#2a2409', 'bubbles', 'wave', 'accentWave', 'pulse', 'synth', 'Kwa! Kaczuszka debuguje Twój kod #{n} 🦆', 'Debug'],
+    [1, 17, 'dzien-kuchni-wloskiej', 'Dzień Kuchni Włoskiej', 'Italian Cuisine Day', '#22c55e', '#1a2614', 'triangles', 'pizza', 'pizzaLine', '', 'counter', 'Zamówiono porcji pasty i pizzy: {n} 🍝', 'Smak'],
+    [1, 24, 'dzien-komplementow', 'Dzień Komplementów', 'Compliment Day', '#f472b6', '#2e1226', 'hearts', 'heart', 'roseLine', 'pulse', 'quote', 'Masz dziś świetne wyczucie stylu!|Twoje projekty robią wrażenie!|Świetna robota — oby tak dalej!|Kreatywność na poziomie 100%!', 'Miły'],
+    [1, 26, 'dzien-australii', 'Dzień Australii i Kangura', 'Australia Day', '#f59e0b', '#2b1b0a', 'orbs', 'compass', 'sunGlow', '', 'burst', 'G’day mate! Kangur wykonał skok #{n} 🦘', 'Świat'],
+    [1, 27, 'dzien-ciasta-czekoladowego', 'Dzień Ciasta Czekoladowego', 'Chocolate Cake Day', '#b45309', '#2b160b', 'sparkles', 'choco', 'cozyFrame', '', 'counter', 'Zjedzono kawałków ciasta: {n} 🍰', 'Słodki'],
+    [1, 30, 'dzien-rogalika', 'Dzień Rogalika', 'Croissant Day', '#fbbf24', '#2e200d', 'steam', 'coffee', 'goldLine', '', 'counter', 'Chrupiące rogaliki na liczniku: {n} 🥐', 'Smak'],
+    // LUTY
+    [2, 4, 'dzien-domowej-zupy', 'Dzień Domowej Zupy', 'Homemade Soup Day', '#fb923c', '#2e180c', 'steam', 'tea', 'cozyFrame', '', 'counter', 'Rozgrzano misek zupy: {n} 🍲', 'Ciepły'],
+    [2, 8, 'dzien-latawca', 'Dzień Latawca', 'Kite Flying Day', '#38bdf8', '#0d253d', 'diamonds', 'bolt', 'accentAurora', '', 'boost', 'Podmuch wiatru! Latawiec na {n}0 m! 🪁', 'Wiatr'],
+    [2, 10, 'dzien-parasolki', 'Dzień Parasolki', 'Umbrella Day', '#60a5fa', '#0f1d33', 'rain', 'cloud', 'accentWave', '', 'toggle', '#a855f7|Zmieniono kolor parasolki! ☂️|Powrót do niebieskiej parasolki!', 'Deszcz'],
+    [2, 16, 'dzien-migdalow', 'Dzień Migdałów i Chrupania', 'Almond Day', '#d97706', '#28190d', 'sparkles', 'flower', 'cozyFrame', '', 'counter', 'Schrupano garści migdałów: {n} 🌰', 'Chrup'],
+    [2, 19, 'dzien-nauki-polskiej', 'Dzień Nauki Polskiej', 'Polish Science Day', '#818cf8', '#161438', 'meteors', 'planet', 'blueprint', 'blueprint', 'quote', 'Mikołaj Kopernik wstrzymał Słońce i ruszył Ziemię!|Maria Skłodowska-Curie zdobyła 2 Nagrody Nobla!|Ignacy Łukasiewicz wynalazł lampę naftową!', 'Nauka'],
+    [2, 21, 'dzien-jezyka-ojczystego', 'Dzień Języka Ojczystego', 'Mother Language Day', '#ef4444', '#2b1014', 'plSparks', 'book', 'plRibbon', '', 'quote', 'Chrząszcz brzmi w trzcinie w Szczebrzeszynie!|Stół z powyłamywanymi nogami!|Wyindywidualizowaliśmy się z rozentuzjazmowanego tłumu!', 'PL'],
+    [2, 23, 'dzien-tenisa', 'Dzień Tenisa', 'Play Tennis Day', '#a3e635', '#1b2b0d', 'orbs', 'trophy', 'accentRibbon', '', 'synth', 'AS SERWISOWY! Punkt #{n} zdobyty! 🎾', 'Sport'],
+    [2, 25, 'dzien-powolnosci', 'Dzień Powolności i Chillu', 'Slowness Day', '#94a3b8', '#151c29', 'orbs', 'tea', 'cozyFrame', '', 'quote', 'Głęboki wdech... nic dziś nie musi być na wczoraj.|Tryb chill włączony na 100%.|Zwolnij tempo, zrób sobie herbatę.', 'Chill'],
+    [2, 28, 'dzien-nalesnika', 'Dzień Naleśnika', 'Pancake Day', '#f59e0b', '#2e1d0b', 'sparkles', 'donut', 'glazeLine', '', 'counter', 'Podrzucono naleśników na patelni: {n} 🥞', 'Smak'],
+    // MARZEC
+    [3, 2, 'dzien-starych-rzeczy', 'Dzień Retro i Starych Rzeczy', 'Old Stuff Day', '#d97706', '#241a11', 'sparkles', 'compass', 'cozyFrame', 'retro', 'quote', 'Pamiętasz dyskietki 1.44 MB?|Kaseta VHS zawsze wymagała przewinięcia!|Retro nigdy nie wychodzi z mody.', 'Retro'],
+    [3, 4, 'dzien-gramatyki', 'Dzień Gramatyki', 'Grammar Day', '#60a5fa', '#101d33', 'binary', 'book', 'blueprint', 'blueprint', 'quote', '„Wziąć”, nigdy „wziąść”!|„Tę książkę”, nie „tą książkę”!|Przecinek potrafi uratować sens zdania.', 'Język'],
+    [3, 7, 'dzien-platkow', 'Dzień Płatków Śniadaniowych', 'Cereal Day', '#fbbf24', '#2c200b', 'rings', 'sun', 'accentRibbon', '', 'counter', 'Wsypano miseczek płatków: {n} 🥣', 'Rano'],
+    [3, 13, 'dzien-klejnotow', 'Dzień Klejnotów i Kryształów', 'Jewel Day', '#22d3ee', '#0a2533', 'diamonds', 'crystal', 'accentAurora', 'shimmer', 'burst', 'Odkryto rzadki kryształ #{n} 💎', 'Klejnot'],
+    [3, 16, 'dzien-pandy', 'Dzień Pandy', 'National Panda Day', '#e2e8f0', '#16241d', 'paws', 'paw', 'springLine', '', 'counter', 'Panda zjadła pędów bambusa: {n} 🐼', 'Panda'],
+    [3, 18, 'dzien-recyklingu', 'Światowy Dzień Recyklingu', 'Global Recycling Day', '#22c55e', '#0d291a', 'fireflies', 'earth', 'aurora', '', 'counter', 'Posegregowano eko-paczek: {n} ♻️', 'Eko'],
+    [3, 23, 'dzien-meteorologii', 'Dzień Meteorologii i Pogody', 'World Meteorological Day', '#38bdf8', '#0d1e36', 'rain', 'cloud', 'accentWave', 'storm', 'dice', 'Prognoza: 100% słońca!|Prognoza: Lekki deszcz inspiracji!|Prognoza: Burza świetnych pomysłów!|Prognoza: Zero błędów w kodzie!', 'Pogoda'],
+    [3, 24, 'dzien-koktajlu', 'Dzień Koktajli Owocowych', 'Smoothie Day', '#ec4899', '#301026', 'bubbles', 'tea', 'rainbowLine', '', 'counter', 'Zblendowano owocowych koktajli: {n} 🥤', 'Owoc'],
+    [3, 26, 'dzien-szpinaku', 'Dzień Zielonej Energii', 'Spinach Energy Day', '#4ade80', '#0f2b17', 'accentSparks', 'sprout', 'springLine', 'neon', 'boost', 'BOOST SIŁY! Zielona energia +100%! 🥬', 'Moc'],
+    [3, 28, 'dzien-pianina', 'Światowy Dzień Pianina', 'World Piano Day', '#e2e8f0', '#181826', 'notes', 'note', 'equalizer', '', 'synth', 'Zagrano akord fortepianowy #{n} 🎹', 'Audio'],
+    [3, 30, 'dzien-olowka', 'Dzień Ołówka i Szkicu', 'Pencil Day', '#facc15', '#29220d', 'sparkles', 'palette', 'blueprint', '', 'burst', 'Nowy szkic gotowy! Linia #{n} ✏️', 'Art'],
+    // KWIECIEŃ
+    [4, 3, 'dzien-teczy', 'Dzień Tęczy', 'Find a Rainbow Day', '#ec4899', '#251336', 'confetti', 'sun', 'rainbowLine', 'vapor', 'burst', 'Złapano wszystkie 7 kolorów tęczy! (#{n}) 🌈', 'Tęcza'],
+    [4, 5, 'dzien-karmelu', 'Dzień Karmelu', 'Caramel Day', '#d97706', '#2e1b0a', 'orbs', 'donut', 'glazeLine', '', 'counter', 'Polano porcji karmelu: {n} 🍮', 'Słodki'],
+    [4, 8, 'dzien-zoo', 'Dzień Ogrodów Zoologicznych', 'Zoo Lovers Day', '#4ade80', '#112919', 'paws', 'paw', 'springLine', '', 'dice', 'Spotkano: Lew 🦁|Spotkano: Żyrafa 🦒|Spotkano: Pingwin 🐧|Spotkano: Tygrys 🐯', 'Zoo'],
+    [4, 9, 'dzien-jednorozca', 'Dzień Jednorożca', 'National Unicorn Day', '#e879f9', '#2d1238', 'sparkles', 'crystal', 'rainbowLine', 'shimmer', 'burst', 'Magiczny pył jednorożca #{n} 🦄', 'Magia'],
+    [4, 11, 'dzien-radia', 'Dzień Radia', 'Radio Day', '#38bdf8', '#0e2038', 'rings', 'bolt', 'radar', 'crt', 'synth', 'Dostrojono częstotliwość #{n}0.5 FM 📻', 'Radio'],
+    [4, 13, 'dzien-scrabble', 'Dzień Gier Planszowych i Słów', 'Scrabble Day', '#fbbf24', '#261e0e', 'blocks', 'book', 'cozyFrame', '', 'dice', 'Słowo za 42 punkty!|Premia słowna ×3!|Trafiono potrójną literę!', 'Gry'],
+    [4, 16, 'dzien-glosu', 'Światowy Dzień Głosu', 'World Voice Day', '#f472b6', '#2b1224', 'rings', 'note', 'equalizer', '', 'synth', 'Próba mikrofonu: raz, dwa, {n}! 🎤', 'Audio'],
+    [4, 17, 'dzien-nietoperza', 'Dzień Nietoperza', 'Bat Appreciation Day', '#a855f7', '#1c0f2e', 'halloween', 'ghost', 'mysticStars', '', 'boost', 'Echolokacja aktywna! Nietoperze lecą! 🦇', 'Noc'],
+    [4, 19, 'dzien-czosnku', 'Dzień Czosnku (Anty-Wampir)', 'Garlic Day', '#f8fafc', '#1e202b', 'orbs', 'shield', 'cozyFrame', '', 'counter', 'Ochrona przed wampirami poziom {n}! 🧄', 'Tarcza'],
+    [4, 21, 'dzien-herbaty', 'Dzień Herbaty', 'National Tea Day', '#34d399', '#0e261f', 'steam', 'tea', 'cozyFrame', '', 'counter', 'Zaparzono kubków herbaty: {n} 🍵', 'Chill'],
+    [4, 24, 'dzien-kosmicznego-teleskopu', 'Dzień Teleskopu Hubble’a', 'Hubble Telescope Day', '#818cf8', '#121036', 'meteors', 'planet', 'mysticStars', 'neon', 'burst', 'Zrobiono zdjęcie galaktyki #{n} 🔭', 'Kosmos'],
+    [4, 26, 'dzien-precla', 'Dzień Precla', 'National Pretzel Day', '#d97706', '#29190c', 'sugar', 'donut', 'goldLine', '', 'counter', 'Chrupiące precle na liczniku: {n} 🥨', 'Smak'],
+    [4, 27, 'dzien-grafika', 'Światowy Dzień Grafika', 'World Design Day', '#c084fc', '#221038', 'pixels', 'palette', 'pixelGrid', 'cyber', 'toggle', '#38bdf8|Zmieniono paletę RGB/CMYK! 🎨|Powrót do palety bazowej!', 'Design'],
+    [4, 28, 'dzien-superbohaterow', 'Dzień Superbohaterów', 'Superhero Day', '#ef4444', '#2e0f17', 'comic', 'shield', 'neonBar', 'comic', 'boost', 'SUPERMOC #{n} AKTYWOWANA! 🦸', 'Hero'],
+    [4, 30, 'dzien-jazzu', 'Międzynarodowy Dzień Jazzu', 'International Jazz Day', '#f59e0b', '#26180a', 'notes', 'note', 'equalizer', 'retro', 'synth', 'Improwizacja jazzowa #{n} 🎷', 'Jazz'],
+    // MAJ
+    [5, 6, 'dzien-bez-diety', 'Dzień Bez Diety', 'No Diet Day', '#fb923c', '#2e160a', 'confetti', 'pizza', 'glazeLine', '', 'counter', 'Dzisiaj kalorie się nie liczą! Przekąska #{n} 🍔', 'Luz'],
+    [5, 7, 'dzien-kosmosu-maj', 'Dzień Gwiazd i Planet', 'Space Day', '#60a5fa', '#0c1936', 'meteors', 'planet', 'mysticStars', '', 'burst', 'Odkryto nową egzoplanetę #{n} 🪐', 'Kosmos'],
+    [5, 10, 'dzien-krewetki', 'Dzień Krewetki i Morza', 'Ocean Shrimp Day', '#fb7185', '#2e111a', 'bubbles', 'wave', 'accentWave', '', 'counter', 'Złowiono krewetek: {n} 🦐', 'Morze'],
+    [5, 12, 'dzien-limerykow', 'Dzień Limeryków i Rymów', 'Limerick Day', '#a78bfa', '#1e1436', 'sparkles', 'book', 'cozyFrame', '', 'quote', 'Pewien koder w Piekarach o świcie, pisał skrypty przez całe swe życie!|Gdy średnik uciekł z linijki, kawa wylała się ze szklanki!', 'Rym'],
+    [5, 13, 'dzien-koktajlu-mlecznego', 'Dzień Shake’a', 'Milkshake Day', '#f472b6', '#301226', 'bubbles', 'donut', 'roseLine', '', 'counter', 'Wypito milkshake’ów: {n} 🥤', 'Słodki'],
+    [5, 14, 'dzien-farmaceuty', 'Dzień Alchemika i Mikstur', 'Potion & Alchemy Day', '#a855f7', '#210f36', 'bubbles', 'crystal', 'accentAurora', 'neon', 'dice', 'Uwarzono: Mikstura Szybkości II!|Uwarzono: Mikstura Szczęścia!|Uwarzono: Eliksir Niewidzialności!', 'Mikstury'],
+    [5, 16, 'dzien-swiatla', 'Międzynarodowy Dzień Światła', 'Day of Light', '#fde047', '#2e2609', 'orbs', 'sun', 'sunGlow', 'shimmer', 'boost', 'Rozbłysk fotonów #{n}! 💡', 'Światło'],
+    [5, 18, 'dzien-muzeow', 'Międzynarodowy Dzień Muzeów', 'Museum Day', '#e5c07b', '#261e12', 'sparkles', 'crown', 'cozyFrame', 'retro', 'quote', 'Eksponat #{n}: Złoty artefakt internetu.|Eksponat #{n}: Pierwszy komputer z 1946 roku.', 'Kultura'],
+    [5, 19, 'dzien-dobrych-uczynkow', 'Dzień Dobrych Uczynków', 'Good Deeds Day', '#34d399', '#0e291f', 'hearts', 'flower', 'springLine', '', 'counter', 'Dobre uczynki na liczniku: {n} 💚', 'Dobro'],
+    [5, 22, 'dzien-pacmana', 'Urodziny Pac-Mana', 'Pac-Man Day', '#facc15', '#292206', 'pixels', 'gamepad', 'pixelGrid', 'neon', 'synth', 'WAKA WAKA! Zjedzono kulek: {n}0 👾', 'Retro'],
+    [5, 24, 'dzien-parkow', 'Dzień Parków Narodowych', 'National Parks Day', '#22c55e', '#0d2616', 'leaves', 'sprout', 'aurora', '', 'quote', 'Czas na spacer wśród zieleni!|Natura ładuje baterie szybciej niż USB-C.', 'Natura'],
+    [5, 27, 'dzien-slonca', 'Dzień Ochrony Przed Słońcem', 'Sunscreen Day', '#f59e0b', '#2e1d08', 'orbs', 'sun', 'sunGlow', '', 'counter', 'Filtr UV nałożony #{n} razy ☀️', 'Lato'],
+    [5, 29, 'dzien-everestu', 'Dzień Mount Everestu', 'Everest Day', '#7dd3fc', '#0e2233', 'snow', 'crystal', 'accentAurora', 'frost', 'boost', 'Zdobyto szczyt 8848 m n.p.m.! 🏔️', 'Góry'],
+    [5, 31, 'dzien-bociana', 'Dzień Bociana Białego', 'White Stork Day', '#f8fafc', '#18242e', 'petals', 'cloud', 'springLine', '', 'counter', 'Bocian zaklekotał #{n} razy!', 'Natura'],
+    // CZERWIEC
+    [6, 2, 'dzien-bez-krawata', 'Dzień Bez Krawata', 'No Tie Day', '#38bdf8', '#0e2033', 'confetti', 'bowtie', 'accentRibbon', '', 'burst', 'Pełen luz! Krawat zrzucony #{n} razy!', 'Luz'],
+    [6, 4, 'dzien-sera', 'Dzień Sera', 'National Cheese Day', '#facc15', '#2e2408', 'triangles', 'pizza', 'goldLine', '', 'counter', 'Zjedzono plasterków Goudy: {n} 🧀', 'Ser'],
+    [6, 6, 'dzien-jojo', 'Dzień Jo-Jo', 'Yo-Yo Day', '#f472b6', '#2b1224', 'rings', 'bolt', 'rainbowLine', '', 'boost', 'Trik na jo-jo #{n} zaliczony! 🪀', 'Zabawa'],
+    [6, 7, 'dzien-lodow-czekoladowych', 'Dzień Lodów Czekoladowych', 'Chocolate Ice Cream Day', '#b45309', '#29150b', 'sugar', 'choco', 'cozyFrame', '', 'counter', 'Zjedzono gałek lodów: {n} 🍨', 'Lody'],
+    [6, 10, 'dzien-mrozonej-herbaty', 'Dzień Mrożonej Herbaty', 'Iced Tea Day', '#38bdf8', '#0b2433', 'bubbles', 'tea', 'accentWave', 'frost', 'counter', 'Szklanek mrożonej herbaty: {n} 🧊', 'Chłód'],
+    [6, 11, 'dzien-kukurydzy', 'Dzień Kukurydzy i Kina', 'Corn & Movie Day', '#fde047', '#2b2408', 'sparkles', 'camera', 'goldLine', '', 'counter', 'Kubełków popcornu: {n} 🍿', 'Kino'],
+    [6, 13, 'dzien-maszyny-do-szycia', 'Dzień Rękodzieła i DIY', 'DIY & Craft Day', '#fb923c', '#2b180c', 'accentSparks', 'palette', 'blueprint', '', 'burst', 'Projekt DIY #{n} ukończony! 🛠️', 'DIY'],
+    [6, 14, 'dzien-krwiodawcy', 'Dzień Krwiodawcy', 'Blood Donor Day', '#ef4444', '#2e0d12', 'hearts', 'heart', 'roseLine', '', 'burst', 'Wielkie serce! +1000 szacunku ❤️', 'Pomoc'],
+    [6, 16, 'dzien-wodospadow', 'Dzień Wodospadów', 'Waterfall Day', '#0ea5e9', '#092233', 'rain', 'wave', 'accentWave', '', 'boost', 'Szum wodospadu włączony! 🌊', 'Woda'],
+    [6, 17, 'dzien-walki-z-pustynnieniem', 'Dzień Oazy i Zieleni', 'Oasis Day', '#34d399', '#0d291e', 'fireflies', 'sprout', 'aurora', '', 'counter', 'Podlano roślin w oazie: {n} 🌵', 'Eko'],
+    [6, 19, 'dzien-garfielda', 'Dzień Leniwego Kota', 'Lazy Cat Day', '#fb923c', '#2e180a', 'paws', 'cat', 'catEyes', '', 'quote', 'Nienawidzę poniedziałków, kocham lasagne!|Drzemka #{n} w toku... 🐈', 'Kot'],
+    [6, 22, 'dzien-lasow-deszczowych', 'Dzień Lasów Deszczowych', 'Rainforest Day', '#22c55e', '#0a2617', 'rain', 'leaf', 'aurora', '', 'boost', 'Tropikalny deszcz w dżungli! 🌴', 'Dżungla'],
+    [6, 25, 'dzien-marynarza', 'Dzień Marynarza', 'Day of the Seafarer', '#38bdf8', '#0b1f36', 'bubbles', 'compass', 'accentWave', '', 'quote', 'Ahoj przygodo! Stopy wody pod kilem!|Kurs na północny zachód! ⚓', 'Morze'],
+    [6, 26, 'dzien-kajakarza', 'Dzień Wiosłowania i Wody', 'Canoe Day', '#22d3ee', '#0a2430', 'rings', 'wave', 'accentWave', '', 'counter', 'Przepłynięto kilometrów: {n} 🛶', 'Woda'],
+    [6, 28, 'dzien-caps-locka', 'Dzień CAPS LOCKA', 'CAPS LOCK Day', '#facc15', '#2b2208', 'comic', 'bolt', 'neonBar', 'comic', 'quote', 'WSZYSTKO JEST BARDZO WAŻNE!|NIE KRZYCZĘ, MAM WŁĄCZONY CAPS LOCK!|KLIKNIĘTO #{n} RAZY!', 'CAPS'],
+    [6, 29, 'dzien-aparatu', 'Dzień Aparatu Fotograficznego', 'Camera Day', '#cbd5e1', '#181e2b', 'sparkles', 'camera', 'accentRibbon', 'noir', 'flash', 'PSTYK! Zdjęcie #{n} zapisane w RAW! 📸', 'Foto'],
+    // LIPIEC
+    [7, 3, 'dzien-bez-torebek', 'Dzień Bez Plastiku', 'Plastic Bag Free Day', '#34d399', '#0c261c', 'leaves', 'earth', 'springLine', '', 'counter', 'Uratowano eko-punktów: {n} 🌿', 'Eko'],
+    [7, 4, 'dzien-fajerwerkow', 'Dzień Pokazu Fajerwerków', 'Fireworks Day', '#fbbf24', '#26162e', 'fireworks', 'rocket', 'neonBar', 'neon', 'flash', 'BOOM! Salwa fajerwerków #{n}! 🎆', 'Show'],
+    [7, 5, 'dzien-bikini-plazy', 'Dzień Plaży i Fal', 'Beach Day', '#38bdf8', '#0e2536', 'bubbles', 'sun', 'sunGlow', '', 'burst', 'Fale szumią, wakacje trwają! 🏖️', 'Plaża'],
+    [7, 8, 'dzien-gier-wideo-lato', 'Letni Dzień Gier Wideo', 'Video Game Day', '#22d3ee', '#101d38', 'pixels', 'gamepad', 'pixelGrid', 'cyber', 'synth', 'ACHIEVEMENT UNLOCKED #{n}! 🎮', 'XP'],
+    [7, 9, 'dzien-chodzenia-do-sztuki', 'Dzień Malowania i Kolorów', 'Color & Art Day', '#ec4899', '#2b1029', 'confetti', 'palette', 'rainbowLine', 'vapor', 'burst', 'Rozlano neonowe farby #{n}! 🎨', 'Art'],
+    [7, 11, 'dzien-borowki', 'Dzień Borówki', 'Blueberry Day', '#60a5fa', '#121a38', 'orbs', 'flower', 'accentAurora', '', 'counter', 'Zebrano garści borówek: {n} 🫐', 'Owoc'],
+    [7, 12, 'dzien-papierowej-torby', 'Dzień Minimalizmu', 'Simplicity Day', '#e2e8f0', '#1a1d26', 'orbs', 'whiteCube', 'cozyFrame', '', 'quote', 'Mniej znaczy więcej.|Czysty kod, czysta głowa.', 'Zen'],
+    [7, 14, 'dzien-rekina', 'Dzień Rekina', 'Shark Awareness Day', '#0ea5e9', '#071d2e', 'bubbles', 'wave', 'accentWave', '', 'boost', 'Dun-dun... dun-dun... Rekin płynie! 🦈', 'Ocean'],
+    [7, 15, 'dzien-zelkow', 'Dzień Żelków', 'Gummy Worm Day', '#ec4899', '#2e1026', 'confetti', 'donut', 'rainbowLine', '', 'counter', 'Zjedzono żelków: {n} 🍬', 'Słodki'],
+    [7, 16, 'dzien-weza', 'Światowy Dzień Węża', 'World Snake Day', '#4ade80', '#0d2914', 'blocks', 'sprout', 'springLine', '', 'synth', 'SNAKE! Zjedzono jabłek: {n} 🐍', 'Snake'],
+    [7, 18, 'dzien-kawiarni', 'Dzień Mrożonej Kawy', 'Iced Coffee Day', '#d97706', '#26170b', 'steam', 'coffee', 'cozyFrame', '', 'counter', 'Wypito mrożonych kaw: {n} 🧋', 'Kawa'],
+    [7, 19, 'dzien-czerwonego-kapturka', 'Dzień Baśni i Legend', 'Fairy Tale Day', '#a78bfa', '#201338', 'mystic', 'crown', 'mysticStars', '', 'quote', 'Dawno, dawno temu za siedmioma serwerami...|I żyli długo i bez lagów!', 'Baśń'],
+    [7, 21, 'dzien-fastfoodu', 'Dzień Cheat Meala', 'Junk Food Day', '#f97316', '#2e1508', 'triangles', 'pizza', 'pizzaLine', '', 'counter', 'Zamówiono cheat meal #{n} 🍟', 'Smak'],
+    [7, 22, 'dzien-hamaka', 'Dzień Hamaka', 'Hammock Day', '#34d399', '#0e261f', 'fireflies', 'leaf', 'sunGlow', '', 'quote', 'Bujanie w hamaku włączone.|Tryb wakacyjny: 100% 🌴', 'Relaks'],
+    [7, 23, 'dzien-wloczykija', 'Dzień Włóczykija', 'Wanderer Day', '#4ade80', '#0f2618', 'leaves', 'compass', 'aurora', '', 'quote', 'Ruszamy w drogę z plecakiem!|Każda ścieżka prowadzi do przygody.', 'Podróż'],
+    [7, 25, 'dzien-bezpiecznego-kierowcy', 'Dzień Motoryzacji', 'Car & Driver Day', '#ef4444', '#2b1014', 'sparks', 'car', 'neonBar', 'neon', 'boost', 'VROOM! Turbo doładowanie #{n}! 🏎️', 'Auto'],
+    [7, 26, 'dzien-cioci-wujka', 'Dzień Cioci i Wujka', 'Aunt & Uncle Day', '#fbbf24', '#2b200c', 'sparkles', 'flower', 'cozyFrame', '', 'burst', 'Pozdrowienia dla Cioci i Wujka! (#{n}) 💛', 'Rodzina'],
+    [7, 27, 'dzien-przekladanca', 'Dzień Słodkich Deserów', 'Dessert Day', '#f472b6', '#2e1326', 'sugar', 'donut', 'glazeLine', '', 'counter', 'Zjedzono deserów: {n} 🧁', 'Deser'],
+    [7, 28, 'dzien-mlecznej-czekolady', 'Dzień Mlecznej Czekolady', 'Milk Chocolate Day', '#b45309', '#29150b', 'sparkles', 'choco', 'cozyFrame', '', 'counter', 'Kostek mlecznej czekolady: {n} 🍫', 'Czeko'],
+    [7, 31, 'dzien-skarbow', 'Dzień Poszukiwaczy Skarbów', 'Treasure Hunter Day', '#fbbf24', '#2b2009', 'sparkles', 'crown', 'goldLine', 'gold', 'dice', 'Wykopano: Złota skrzynia!|Wykopano: Stara mapa!|Wykopano: Diamentowy miecz!', 'Skarb'],
+    // SIERPIEŃ
+    [8, 2, 'dzien-kolorowanek', 'Dzień Kolorowanek', 'Coloring Book Day', '#e879f9', '#291233', 'confetti', 'palette', 'rainbowLine', '', 'toggle', '#22d3ee|Zmieniono kolor kredki! 🖍️|Powrót do fioletu!', 'Kolor'],
+    [8, 3, 'dzien-arbuza', 'Dzień Arbuza', 'Watermelon Day', '#fb7185', '#2e1019', 'bubbles', 'heart', 'springLine', '', 'counter', 'Zjedzono kawałków arbuza: {n} 🍉', 'Owoc'],
+    [8, 5, 'dzien-ostryg-morza', 'Dzień Błękitnej Laguny', 'Blue Lagoon Day', '#0ea5e9', '#082236', 'bubbles', 'wave', 'accentWave', '', 'burst', 'Plusk w błękitnej wodzie! 🌊', 'Laguna'],
+    [8, 6, 'dzien-swiezego-oddechu', 'Dzień Mięty i Świeżości', 'Fresh Mint Day', '#34d399', '#0b2922', 'orbs', 'sprout', 'accentAurora', 'frost', 'boost', 'Orzeźwiający powiew mięty! 🌿', 'Mięta'],
+    [8, 7, 'dzien-latarni-morskich', 'Dzień Latarni Morskich', 'Lighthouse Day', '#fde047', '#1c2438', 'rings', 'compass', 'radar', '', 'boost', 'Światło latarni prowadzi statki! 🗼', 'Światło'],
+    [8, 9, 'dzien-milosnikow-ksiazek', 'Dzień Miłośników Książek', 'Book Lovers Day', '#e5c07b', '#261d12', 'sparkles', 'book', 'cozyFrame', 'retro', 'quote', 'Jeszcze tylko jeden rozdział...|Dobra książka to najlepszy portal do innego świata.', 'Książki'],
+    [8, 11, 'dzien-piasku', 'Dzień Zamków z Piasku', 'Sandcastle Day', '#fbbf24', '#2b200d', 'sugar', 'crown', 'sunGlow', '', 'counter', 'Zbudowano wież z piasku: {n} 🏰', 'Plaża'],
+    [8, 14, 'dzien-jaszczurki', 'Światowy Dzień Jaszczurki', 'World Lizard Day', '#4ade80', '#0e2915', 'fireflies', 'sprout', 'springLine', '', 'counter', 'Jaszczurka wygrzała się #{n} razy 🦎', 'Natura'],
+    [8, 15, 'dzien-relaksu', 'Światowy Dzień Relaksu', 'Relaxation Day', '#38bdf8', '#0f1e33', 'orbs', 'cloud', 'accentAurora', '', 'quote', 'Zero stresu przez najbliższe 24 godziny.|Tryb pełnego relaksu aktywny. ☁️', 'Relaks'],
+    [8, 16, 'dzien-kolejek-gorskich', 'Dzień Kolejek Górskich', 'Roller Coaster Day', '#f43f5e', '#2e0e19', 'sparks', 'bolt', 'neonBar', 'neon', 'boost', 'W GÓRĘ I W DÓŁ! Pętla #{n} zaliczona! 🎢', 'Adrenalina'],
+    [8, 17, 'dzien-czarnego-kota-lato', 'Dzień Czarnego Kota (Lato)', 'Black Cat Appreciation', '#a855f7', '#1a102b', 'paws', 'cat', 'catEyes', '', 'synth', 'Mrrr... Czarny kot przynosi dziś szczęście! 🐈‍⬛', 'Kot'],
+    [8, 18, 'dzien-fajity', 'Dzień Kuchni Meksykańskiej', 'Fajita & Taco Day', '#f97316', '#2e1408', 'embers', 'flame', 'pizzaLine', '', 'counter', 'Zjedzono ostrych tacos: {n} 🌮', 'Ostre'],
+    [8, 21, 'dzien-optymisty', 'Dzień Optymisty', 'Optimist Day', '#facc15', '#2b230a', 'sparkles', 'sun', 'sunGlow', 'shimmer', 'quote', 'Szklanka jest zawsze do połowy pełna!|Wszystko ułoży się lepiej, niż myślisz! ☀️', 'Plus'],
+    [8, 22, 'dzien-wrozki', 'Dzień Magii i Wróżek', 'Tooth Fairy Day', '#c084fc', '#241236', 'mystic', 'crystal', 'mysticStars', '', 'burst', 'Magiczny rozbłysk #{n}! ✨', 'Magia'],
+    [8, 23, 'dzien-internauty', 'Dzień Internauty', 'Internaut Day', '#22d3ee', '#0b2233', 'binary', 'code', 'blueprint', 'crt', 'quote', 'Ping: 1 ms!|Połączenie z internetem: 100% stabilne! 🌐', 'Sieć'],
+    [8, 24, 'dzien-gofra', 'Dzień Gofra', 'National Waffle Day', '#f59e0b', '#2e1c0a', 'sugar', 'donut', 'glazeLine', '', 'counter', 'Upieczono chrupiących gofrów: {n} 🧇', 'Smak'],
+    [8, 25, 'dzien-banana', 'Dzień Banana Split', 'Banana Split Day', '#fde047', '#2b2408', 'confetti', 'sun', 'rainbowLine', '', 'counter', 'Zjedzono porcji Banana Split: {n} 🍌', 'Deser'],
+    [8, 28, 'dzien-muszki', 'Dzień Muszki i Elegancji', 'Bow Tie Day', '#60a5fa', '#101d36', 'diamonds', 'bowtie', 'steelLine', '', 'burst', 'Elegancja na poziomie VIP #{n}! 🎀', 'Styl'],
+    [8, 29, 'dzien-soku-cytrynowego', 'Dzień Lemoniady', 'Lemon Juice Day', '#fde047', '#292608', 'bubbles', 'tea', 'sunGlow', '', 'counter', 'Wypito szklanek lemoniady: {n} 🍋', 'Fresh'],
+    [8, 30, 'dzien-rekina-wielorybiego', 'Dzień Wieloryba i Głębin', 'Whale Shark Day', '#0ea5e9', '#071b2e', 'bubbles', 'wave', 'accentWave', '', 'boost', 'Zanurzenie na {n}00 metrów! 🐋', 'Głębiny'],
+    // WRZESIEŃ
+    [9, 2, 'dzien-kokosa', 'Dzień Kokosa', 'World Coconut Day', '#d6d3d1', '#241f18', 'orbs', 'sun', 'cozyFrame', '', 'counter', 'Rozłupano kokosów: {n} 🥥', 'Tropik'],
+    [9, 3, 'dzien-wiezowcow', 'Dzień Wieżowców', 'Skyscraper Day', '#38bdf8', '#0d1b30', 'blocks', 'whiteCube', 'blueprint', 'blueprint', 'counter', 'Dobudowano pięter wieżowca: {n}0 🏙️', 'Miasto'],
+    [9, 5, 'dzien-pizzy-serowej', 'Dzień Pizzy Serowej', 'Cheese Pizza Day', '#fb923c', '#2e170a', 'triangles', 'pizza', 'pizzaLine', '', 'counter', 'Kawałków pizzy z podwójnym serem: {n} 🍕', 'Pizza'],
+    [9, 6, 'dzien-czytania', 'Dzień Czytania Książek', 'Read a Book Day', '#e5c07b', '#241b11', 'sparkles', 'book', 'cozyFrame', 'retro', 'counter', 'Przeczytano rozdziałów: {n} 📖', 'Książka'],
+    [9, 7, 'dzien-salami', 'Dzień Salami i Przekąsek', 'Salami Day', '#ef4444', '#2b1014', 'triangles', 'pizza', 'accentRibbon', '', 'counter', 'Zrobiono przekąsek: {n} 🥪', 'Smak'],
+    [9, 9, 'dzien-testera', 'Dzień Testera Oprogramowania', 'Software Tester Day', '#22c55e', '#0c2617', 'binary', 'code', 'codeCorner', 'crt', 'dice', 'Znaleziono buga: Brak! (0 błędów)|Testy jednostkowe: 100% PASS!|To nie bug, to feature!', 'QA'],
+    [9, 10, 'dzien-wymiany-pomyslow', 'Dzień Genialnych Pomysłów', 'Swap Ideas Day', '#fbbf24', '#2b200a', 'accentSparks', 'bolt', 'accentAurora', 'neon', 'burst', 'EUREKA! Nowy pomysł #{n} zapisany! 💡', 'Idea'],
+    [9, 11, 'dzien-kawy-mrozonej', 'Dzień Baristy', 'Barista Day', '#d97706', '#26170b', 'steam', 'coffee', 'cozyFrame', '', 'counter', 'Zaparzone latte art #{n} ☕', 'Kawa'],
+    [9, 14, 'dzien-kremowych-paczek', 'Dzień Słodkich Babeczek', 'Cream Donut Day', '#f472b6', '#2e1226', 'sugar', 'donut', 'glazeLine', '', 'counter', 'Zjedzono babeczek: {n} 🧁', 'Słodki'],
+    [9, 16, 'dzien-warstwy-ozonowej', 'Dzień Ochrony Nieba', 'Ozone Layer Day', '#38bdf8', '#0b2238', 'orbs', 'earth', 'aurora', '', 'boost', 'Niebo czyste w 100%! 🌍', 'Niebo'],
+    [9, 17, 'dzien-muzyki-country', 'Dzień Gitary Akustycznej', 'Guitar & Country Day', '#f59e0b', '#291a0b', 'notes', 'note', 'equalizer', '', 'synth', 'Brzdęk! Akord gitarowy #{n} 🎸', 'Gitara'],
+    [9, 18, 'dzien-cheeseburgera', 'Dzień Cheeseburgera', 'Cheeseburger Day', '#f97316', '#2e160a', 'embers', 'pizza', 'pizzaLine', '', 'counter', 'Zjedzono cheeseburgerów: {n} 🍔', 'Burger'],
+    [9, 20, 'dzien-pizzy-pepperoni', 'Dzień Pizzy Pepperoni', 'Pepperoni Pizza Day', '#ef4444', '#2e1010', 'triangles', 'pizza', 'pizzaLine', '', 'counter', 'Kawałków Pepperoni: {n} 🍕', 'Pizza'],
+    [9, 24, 'dzien-grzybiarza', 'Dzień Grzybiarza', 'Mushroom Hunter Day', '#d97706', '#24180d', 'leaves', 'leaf', 'autumnLine', '', 'counter', 'Zebrano borowików do koszyka: {n} 🍄', 'Las'],
+    [9, 29, 'dzien-serca', 'Światowy Dzień Serca', 'World Heart Day', '#fb7185', '#2e101c', 'hearts', 'heart', 'roseLine', 'pulse', 'burst', 'Puls idealny! +100 zdrowia ❤️', 'Zdrowie'],
+    // PAŹDZIERNIK
+    [10, 3, 'dzien-tech-geekow', 'Dzień Technologii (Techies Day)', 'Techies Day', '#22d3ee', '#0a2233', 'binary', 'code', 'pixelGrid', 'cyber', 'boost', 'Podkręcono procesor o +{n}00 MHz! 💻', 'Tech'],
+    [10, 6, 'dzien-makaronu-ramen', 'Dzień Ramenu i Makaronu', 'Noodle & Ramen Day', '#fb923c', '#2e170a', 'steam', 'tea', 'cozyFrame', '', 'counter', 'Zjedzono misek ramenu: {n} 🍜', 'Ramen'],
+    [10, 8, 'dzien-osmiornicy', 'Światowy Dzień Ośmiornicy', 'World Octopus Day', '#c084fc', '#221036', 'bubbles', 'wave', 'accentWave', '', 'counter', 'Ośmiornica przybiła {n}×8 piątek! 🐙', 'Ocean'],
+    [10, 9, 'dzien-poczty', 'Światowy Dzień Poczty', 'World Post Day', '#fbbf24', '#291f0c', 'sparkles', 'compass', 'goldLine', '', 'burst', 'Dostarczono priorytetową paczkę #{n} 📦', 'Poczta'],
+    [10, 11, 'dzien-dziewczyny', 'Międzynarodowy Dzień Dziewczyny', 'Day of the Girl', '#f472b6', '#2e1224', 'hearts', 'flower', 'roseLine', '', 'burst', 'Wysłano garść pozytywnej energii #{n}! 💖', 'Dzień'],
+    [10, 12, 'dzien-bezpiecznego-komputera', 'Dzień Bezpiecznego Komputera', 'Safe Computer Day', '#22c55e', '#0c2618', 'binary', 'shield', 'codeCorner', 'crt', 'quote', 'Skanowanie antywirusowe: 0 zagrożeń!|Pamiętaj o backupie i 2FA! 🛡️', 'Sec'],
+    [10, 13, 'dzien-bez-garnituru', 'Dzień Bluzy z Kapturem', 'Hoodie & Chill Day', '#94a3b8', '#171c29', 'orbs', 'cloud', 'cozyFrame', '', 'quote', 'Kaptur na głowę, słuchawki na uszy! 🎧', 'Chill'],
+    [10, 15, 'dzien-grzybow', 'Dzień Lasu i Grzybów', 'Forest Mushroom Day', '#f59e0b', '#29190a', 'leaves', 'leaf', 'autumnLine', '', 'counter', 'Pełny koszyk grzybów #{n} 🍄', 'Jesień'],
+    [10, 17, 'dzien-makaronu', 'Dzień Pasty i Sosów', 'Pasta Day', '#fb923c', '#2e180c', 'steam', 'pizza', 'pizzaLine', '', 'counter', 'Porcji spaghetti: {n} 🍝', 'Smak'],
+    [10, 18, 'dzien-czekoladowej-babeczki', 'Dzień Babeczki Czekoladowej', 'Chocolate Cupcake Day', '#b45309', '#2b160b', 'sparkles', 'choco', 'glazeLine', '', 'counter', 'Zjedzono babeczek: {n} 🧁', 'Deser'],
+    [10, 19, 'dzien-nowych-przyjaciol', 'Dzień Nowych Znajomości', 'New Friends Day', '#38bdf8', '#0e2236', 'confetti', 'heart', 'rainbowLine', '', 'burst', 'Nowe znajomości na liczniku: {n} 🤝', 'Ludzie'],
+    [10, 21, 'dzien-powrotu-do-przyszlosci', 'Dzień Powrotu do Przyszłości', 'Back to the Future Day', '#38bdf8', '#0c1d38', 'hyperspace', 'car', 'neonBar', 'cyber', 'boost', '88 MPH! Skok w czasie do roku 202{n}! ⚡', '88 MPH'],
+    [10, 22, 'dzien-caps-locka-jesien', 'Jesienny Dzień CAPS LOCKA', 'Autumn CAPS LOCK Day', '#facc15', '#2b2208', 'comic', 'bolt', 'neonBar', 'comic', 'quote', 'JESIENNY CAPS LOCK AKTYWNY!|TO JEST BARDZO WAŻNY KOMUNIKAT #{n}!', 'CAPS'],
+    [10, 23, 'dzien-mola', 'Dzień Mola (Chemia 6.02×10²³)', 'Mole Day', '#22d3ee', '#0a2230', 'bubbles', 'crystal', 'blueprint', 'blueprint', 'quote', 'Stała Avogadra: 6.022 × 10²³!|Chemia działa bezbłędnie #{n}! 🧪', 'Nauka'],
+    // LISTOPAD
+    [11, 2, 'dzien-zaduszny', 'Dzień Pamięci i Refleksji', 'Day of Remembrance', '#fbbf24', '#1f1912', 'fireflies', 'flame', 'cozyFrame', '', 'quote', 'Chwila ciszy i spokojnej refleksji. 🕯️', 'Cisza'],
+    [11, 4, 'dzien-cukierka', 'Dzień Cukierka', 'National Candy Day', '#ec4899', '#2e1026', 'confetti', 'donut', 'rainbowLine', '', 'counter', 'Rozpakowano cukierków: {n} 🍬', 'Słodki'],
+    [11, 6, 'dzien-saksofonu', 'Dzień Saksofonu', 'Saxophone Day', '#fbbf24', '#2b1e0a', 'notes', 'note', 'equalizer', '', 'synth', 'Solówka na saksofonie #{n} 🎷', 'Audio'],
+    [11, 7, 'dzien-gorzkiej-czekolady', 'Dzień Gorzkiej Czekolady', 'Bittersweet Chocolate Day', '#92400e', '#241309', 'sparkles', 'choco', 'cozyFrame', '', 'counter', 'Kostek 70% kakao: {n} 🍫', 'Czeko'],
+    [11, 9, 'dzien-wynalazcy', 'Dzień Wynalazcy', 'Inventors Day', '#38bdf8', '#0d2038', 'accentSparks', 'bolt', 'blueprint', 'blueprint', 'burst', 'Opatentowano wynalazek #{n}! ⚙️', 'Patent'],
+    [11, 12, 'dzien-pizzy-wszystko', 'Dzień Pizzy ze Wszystkim', 'Pizza with Everything Day', '#fb923c', '#2e170a', 'triangles', 'pizza', 'pizzaLine', '', 'counter', 'Kawałków mega-pizzy: {n} 🍕', 'Pizza'],
+    [11, 14, 'dzien-seniora', 'Światowy Dzień Seniora', 'World Senior Day', '#fbbf24', '#291f10', 'sparkles', 'flower', 'cozyFrame', '', 'burst', 'Wysłano życzenia zdrowia i uśmiechu! (#{n}) 💛', 'Ciepły'],
+    [11, 15, 'dzien-czystej-lodowki', 'Dzień Porządku i Organizacji', 'Clean Out Day', '#34d399', '#0d261e', 'orbs', 'whiteCube', 'accentRibbon', '', 'counter', 'Uporządkowano zadań: {n} ✅', 'Porządek'],
+    [11, 18, 'dzien-myszki-miki', 'Dzień Kreskówek i Animacji', 'Cartoon Animation Day', '#facc15', '#291e08', 'comic', 'comicStar', 'rainbowLine', 'comic', 'burst', 'KLASYK ANIMACJI #{n}! 🎬', 'Bajka'],
+    [11, 20, 'dzien-praw-dziecka', 'Dzień Praw Dziecka', 'World Children Day', '#38bdf8', '#0e2238', 'balloons', 'balloon', 'rainbowLine', '', 'burst', 'Wypuszczono baloniki #{n}! 🎈', 'Radość'],
+    [11, 23, 'dzien-fibonacciego', 'Dzień Fibonacciego (1,1,2,3,5,8)', 'Fibonacci Day', '#818cf8', '#151436', 'pi', 'pi', 'blueprint', 'blueprint', 'quote', '1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144...|Złoty podział φ ≈ 1.6180339!', 'Matma'],
+    [11, 26, 'dzien-ciasta', 'Dzień Ciasta', 'National Cake Day', '#f472b6', '#2e1226', 'sugar', 'donut', 'glazeLine', '', 'counter', 'Ukrojono kawałków tortu: {n} 🎂', 'Tort'],
+    [11, 27, 'dzien-bez-kupowania', 'Dzień Bez Zakupów', 'Buy Nothing Day', '#34d399', '#0e261d', 'orbs', 'earth', 'cozyFrame', '', 'counter', 'Zaoszczędzono impulsywnych zakupów: {n} 💰', 'Eko'],
+    // BONUSOWE MOTYWY ESTETYCZNE (DOSTĘPNE ZAWSZE W MENU "motyw" I KALENDARZU)
+    [0, 0, 'styl-cyberpunk', 'Cyberpunk 2077 (Neon)', 'Cyberpunk 2077 (Neon)', '#22d3ee', '#1d0d30', 'pixels', 'bolt', 'neonBar', 'cyber', 'toggle', '#ec4899|Przełączono neon: CYAN ↔ MAGENTA!|Powrót do neonu CYAN!', 'Styl'],
+    [0, 0, 'styl-synthwave', 'Synthwave 1984 (Outrun)', 'Synthwave 1984', '#f472b6', '#2b0f38', 'orbs', 'sun', 'neonBar', 'vapor', 'synth', 'Synthwave 1984 • Akord #{n} 🌆', 'Styl'],
+    [0, 0, 'styl-minecraft', 'Minecraft Noc (Piksele)', 'Minecraft Night', '#4ade80', '#0c2415', 'blocks', 'cube', 'pixelGrid', 'minecraft', 'synth', 'Wykopano bloków diamentu: {n} ⛏️', 'MC'],
+    [0, 0, 'styl-gameboy', 'GameBoy 1989 (LCD)', 'GameBoy 1989', '#9bbc0f', '#0f380f', 'pixels', 'gamepad', 'pixelGrid', 'gameboy', 'synth', '8-BIT START! Punkty: {n}00 👾', '8-Bit'],
+    [0, 0, 'styl-noir', 'Film Noir (Kino 1940)', 'Film Noir 1940', '#e2e8f0', '#14161c', 'rain', 'camera', 'cozyFrame', 'noir', 'quote', 'Była ciemna, deszczowa noc... a kod nadal się kompilował.|Kadr #{n} w czerni i bieli. 🎬', 'Noir'],
+    [0, 0, 'styl-sakura', 'Kwitnąca Sakura (Japonia)', 'Cherry Blossom Sakura', '#f472b6', '#2e1224', 'sakura', 'flower', 'roseLine', 'sakura', 'boost', 'Wiosenny wiatr porwał płatki sakury! 🌸', 'Sakura'],
+    [0, 0, 'styl-wulkan', 'Wulkan i Lawa', 'Volcano & Lava', '#f97316', '#331107', 'embers', 'flame', 'accentRibbon', 'lava', 'boost', 'ERUPCJA! Temperatura lawy +1000°C! 🌋', 'Ogień'],
+    [0, 0, 'styl-zorza', 'Zorza Polarna (Arktyka)', 'Aurora Borealis', '#34d399', '#092429', 'orbs', 'crystal', 'accentAurora', 'frost', 'toggle', '#38bdf8|Zorza zmieniła barwę! 🌌|Zorza wróciła do szmaragdu!', 'Zorza'],
+    [0, 0, 'styl-burza', 'Nocna Burza z Piorunami', 'Midnight Thunderstorm', '#60a5fa', '#0b162b', 'rain', 'cloud', 'electricLine', 'storm', 'boost', 'GRZMOT! Ulewa przyspieszyła! ⛈️', 'Burza'],
+    [0, 0, 'styl-glebiny', 'Głębiny Oceanu (Atlantyda)', 'Deep Ocean Atlantis', '#0ea5e9', '#061a2e', 'bubbles', 'wave', 'accentWave', 'frost', 'boost', 'Bąbelki z głębin Atlantydy! 🌊', 'Ocean'],
+    [0, 0, 'styl-zloto', 'Królewskie Złoto (VIP)', 'Royal Gold VIP', '#fbbf24', '#2b1f09', 'sparkles', 'crown', 'goldLine', 'gold', 'burst', 'Złoty blask VIP #{n}! 👑', 'VIP'],
+    [0, 0, 'styl-crt', 'Terminal CRT (Haker)', 'CRT Terminal', '#22c55e', '#072110', 'binary', 'code', 'codeCorner', 'crt', 'quote', 'ACCESS GRANTED • Poziom #{n}|root@mecepy:~# echo "Działa!"', 'CRT'],
+    [0, 0, 'styl-krysztal', 'Kryształowa Jaskinia', 'Crystal Cave', '#a78bfa', '#1c1036', 'diamonds', 'crystal', 'mysticStars', 'shimmer', 'burst', 'Kryształy zaświeciły mocniej! (#{n}) 💎', 'Neon'],
+    [0, 0, 'styl-rycerz', 'Średniowieczny Rycerz', 'Medieval Knight', '#94a3b8', '#1a1e29', 'accentSparks', 'sword', 'steelLine', 'retro', 'dice', 'Rzut k20: Wyrzucono 20 (KRYTYK)! ⚔️|Rzut k20: Wyrzucono 17!|Rzut k20: Obrona tarczą!', 'RPG'],
+    [0, 0, 'styl-laser', 'Laserowy Koncert', 'Laser Show', '#ec4899', '#290d2b', 'notes', 'note', 'equalizer', 'neon', 'synth', 'DROP BITU #{n}! 🎵', 'Laser']
+  ];
+
+  const EXTRA_BY_DATE = {};
+  const ACTION_HINTS = {
+    counter: ['Kliknij +1', 'Click +1'],
+    quote: ['Losuj tekst', 'Random quote'],
+    dice: ['Losuj', 'Roll'],
+    boost: ['Podkręć efekt', 'Boost effect'],
+    burst: ['Kliknij po efekt', 'Click for burst'],
+    synth: ['Zagraj dźwięk', 'Play sound'],
+    toggle: ['Zmień klimat', 'Toggle style'],
+    flash: ['Odpal pokaz', 'Launch']
+  };
+
+  EXTRA_DEFS.forEach(([m, d, key, pl, en, color, bgTop, effect, deco, headerFx, styleFx, iType, iData, badge]) => {
+    const hint = ACTION_HINTS[iType] || ['Kliknij', 'Click'];
+    const dd = String(d).padStart(2, '0');
+    const mm = String(m).padStart(2, '0');
+    THEMES[key] = {
+      pl: `${pl} • ${hint[0]}`,
+      en: `${en} • ${hint[1]}`,
+      menuPL: pl,
+      menuEN: en,
+      dateLabel: (m === 0 && d === 0) ? 'Bonus' : `${dd}.${mm}`,
+      month: m,
+      day: d,
+      color,
+      bgTop,
+      effect,
+      deco,
+      headerFx,
+      styleFx: styleFx || null,
+      overlay: ['crt', 'cyber', 'gameboy', 'noir', 'frost', 'lava', 'sakura', 'storm', 'retro'].includes(styleFx),
+      termCursor: styleFx === 'crt',
+      interactive: `dyn:${iType}`,
+      interData: iData,
+      badge: badge || 'Motyw',
+      dyn: true
+    };
+    if (m > 0 && d > 0) EXTRA_BY_DATE[`${m}-${d}`] = key;
+  });
+
+  // === 3. 121 MAŁYCH ŚWIĄT NIETYPOWYCH (STANDARDOWY MOTYW + NAPIS) ===
   const MINI_DAYS = [
     [1, 2, 'Światowy Dzień Introwertyka', 'World Introvert Day', '#94a3b8'],
     [1, 3, 'Dzień Słomki do Picia', 'Drinking Straw Day', '#38bdf8'],
@@ -192,7 +427,7 @@
     [5, 23, 'Światowy Dzień Żółwia', 'World Turtle Day', '#4ade80'],
     [5, 25, 'Dzień Ręcznika (Autostopem przez Galaktykę)', 'Towel Day', '#38bdf8'],
     [5, 28, 'Światowy Dzień Hamburgera', 'International Burger Day', '#f59e0b'],
-    [5, 30, 'Dzień Bez Stanika / Dzień Rodzicielstwa Zastępczego', 'May 30 Special Day', '#f472b6'],
+    [5, 30, 'Dzień Rodzicielstwa Zastępczego', 'May 30 Special Day', '#f472b6'],
 
     [6, 3, 'Światowy Dzień Roweru', 'World Bicycle Day', '#22c55e'],
     [6, 5, 'Światowy Dzień Ochrony Środowiska', 'World Environment Day', '#34d399'],
@@ -260,7 +495,7 @@
     [11, 28, 'Dzień Pocałunku (jesienny)', 'November Kiss Day', '#fb7185']
   ];
 
-  // === 4. IKONY SVG PRZY TYTULE ===
+  // === 4. IKONY SVG PRZY TYTULE (ORYGINAŁ + 16 NOWYCH) ===
   const DECOS = {
     santaHat: `<svg viewBox="0 0 36 36" fill="none"><path d="M5 24 C10 10, 22 6, 30 14 L25 24 Z" fill="#dc2626"/><rect x="3" y="22" width="24" height="5" rx="2.5" fill="#f3f4f6"/><circle cx="31" cy="15" r="3.2" fill="#f3f4f6"/></svg>`,
     champagne: `<svg viewBox="0 0 36 36" fill="none"><path d="M13 6 H23 L21 18 C20.6 20.5 15.4 20.5 15 18 Z" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.3"/><line x1="18" y1="20" x2="18" y2="29" stroke="#fde68a" stroke-width="2"/><line x1="13" y1="29" x2="23" y2="29" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -299,10 +534,26 @@
     book: `<svg viewBox="0 0 36 36" fill="none"><path d="M6 10 Q12 8 18 11 Q24 8 30 10 V27 Q24 25 18 28 Q12 25 6 27 Z" fill="#e5c07b" stroke="#78350f" stroke-width="1.4"/><line x1="18" y1="11" x2="18" y2="28" stroke="#78350f" stroke-width="1.4"/></svg>`,
     choco: `<svg viewBox="0 0 36 36" fill="none"><rect x="8" y="6" width="20" height="24" rx="2.5" fill="#7c2d12" stroke="#d97706" stroke-width="1.4"/><line x1="18" y1="6" x2="18" y2="30" stroke="#431407" stroke-width="1.5"/><line x1="8" y1="14" x2="28" y2="14" stroke="#431407" stroke-width="1.5"/><line x1="8" y1="22" x2="28" y2="22" stroke="#431407" stroke-width="1.5"/></svg>`,
     comicStar: `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,4 22,12 31,9 26,17 33,24 23,24 21,32 16,25 7,28 11,19 4,13 13,12" fill="#facc15" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
-    music: `<svg viewBox="0 0 36 36" fill="none"><path d="M14 25 V10 L27 7 V22" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="25" r="3.5" fill="#ec4899"/><circle cx="24" cy="22" r="3.5" fill="#8b5cf6"/></svg>`
+    music: `<svg viewBox="0 0 36 36" fill="none"><path d="M14 25 V10 L27 7 V22" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="25" r="3.5" fill="#ec4899"/><circle cx="24" cy="22" r="3.5" fill="#8b5cf6"/></svg>`,
+    wave: `<svg viewBox="0 0 36 36" fill="none"><path d="M4 21 Q10 13 18 21 T32 21" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><path d="M4 27 Q10 19 18 27 T32 27" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    crystal: `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,4 28,15 18,32 8,15" fill="#22d3ee" stroke="#e0f2fe" stroke-width="1.3"/><line x1="18" y1="4" x2="18" y2="32" stroke="#0891b2" stroke-width="1.3"/></svg>`,
+    planet: `<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="8" fill="#818cf8"/><ellipse cx="18" cy="18" rx="15" ry="4.5" transform="rotate(-22 18 18)" stroke="#c4b5fd" stroke-width="2"/></svg>`,
+    palette: `<svg viewBox="0 0 36 36" fill="none"><path d="M18 6 C11 6 6 11 6 18 C6 25 11 30 18 30 C21 30 22 27 21 25 C20 23 22 21 24 21 H26 C29 21 30 18 30 15 C30 10 24.5 6 18 6 Z" fill="#f59e0b"/><circle cx="12" cy="15" r="2" fill="#ef4444"/><circle cx="17" cy="11" r="2" fill="#38bdf8"/><circle cx="23" cy="13" r="2" fill="#22c55e"/></svg>`,
+    shield: `<svg viewBox="0 0 36 36" fill="none"><path d="M18 5 L29 10 V19 C29 25 24 29 18 32 C12 29 7 25 7 19 V10 Z" fill="#3b82f6" stroke="#bae6fd" stroke-width="1.5"/></svg>`,
+    sword: `<svg viewBox="0 0 36 36" fill="none"><path d="M27 7 L14 20 L16 22 L29 9 Z" fill="#e2e8f0"/><path d="M11 17 L19 25 M14 22 L8 28" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+    compass: `<svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="11" stroke="#38bdf8" stroke-width="2"/><polygon points="18,9 21.5,18 18,27 14.5,18" fill="#ef4444"/></svg>`,
+    tea: `<svg viewBox="0 0 36 36" fill="none"><path d="M8 15 H24 V24 C24 27 21 29 16 29 C11 29 8 27 8 24 Z" fill="#34d399" stroke="#a7f3d0" stroke-width="1.4"/><path d="M24 17 H27 C29 17 29 22 27 22 H24" stroke="#a7f3d0" stroke-width="2"/><path d="M13 11 Q14 8 13 6 M19 11 Q20 8 19 6" stroke="#d1fae5" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    camera: `<svg viewBox="0 0 36 36" fill="none"><rect x="6" y="11" width="24" height="17" rx="3" fill="#334155" stroke="#cbd5e1" stroke-width="1.6"/><circle cx="18" cy="19.5" r="5" fill="#0ea5e9" stroke="#e2e8f0" stroke-width="1.5"/><rect x="13" y="8" width="10" height="3" rx="1" fill="#cbd5e1"/></svg>`,
+    car: `<svg viewBox="0 0 36 36" fill="none"><path d="M7 22 L10 14 H26 L29 22 V27 H7 Z" fill="#ef4444"/><rect x="11" y="16" width="14" height="4" rx="1" fill="#bae6fd"/><circle cx="12" cy="27" r="3" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/><circle cx="24" cy="27" r="3" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.4"/></svg>`,
+    ghost: `<svg viewBox="0 0 36 36" fill="none"><path d="M10 29 V16 A8 8 0 0 1 26 16 V29 L22 26 L18 29 L14 26 Z" fill="#e2e8f0"/><circle cx="15" cy="16" r="1.8" fill="#0f172a"/><circle cx="21" cy="16" r="1.8" fill="#0f172a"/></svg>`,
+    cube: `<svg viewBox="0 0 36 36" fill="none"><polygon points="18,6 29,12 18,18 7,12" fill="#4ade80"/><polygon points="7,12 18,18 18,30 7,24" fill="#854d0e"/><polygon points="29,12 18,18 18,30 29,24" fill="#713f12"/></svg>`,
+    cloud: `<svg viewBox="0 0 36 36" fill="none"><path d="M10 25 H26 A5 5 0 0 0 26 15 A7 7 0 0 0 12 13 A5 5 0 0 0 10 25 Z" fill="#bae6fd"/></svg>`,
+    flame: `<svg viewBox="0 0 36 36" fill="none"><path d="M18 5 C22 11 27 15 27 22 A9 9 0 0 1 9 22 C9 17 12 14 14 11 C14 15 16 16 17 16 C16 12 17 8 18 5 Z" fill="#f97316"/><path d="M18 16 C20 19 22 21 22 24 A4 4 0 0 1 14 24 C14 21 16 19 18 16 Z" fill="#fde047"/></svg>`,
+    paw: `<svg viewBox="0 0 36 36" fill="none"><ellipse cx="18" cy="23" rx="6.5" ry="5" fill="#e2e8f0"/><circle cx="11" cy="15" r="2.6" fill="#e2e8f0"/><circle cx="18" cy="12" r="2.6" fill="#e2e8f0"/><circle cx="25" cy="15" r="2.6" fill="#e2e8f0"/></svg>`,
+    note: `<svg viewBox="0 0 36 36" fill="none"><path d="M15 25 V9 L27 7 V22" stroke="#f472b6" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="25" r="3.6" fill="#f472b6"/><circle cx="24" cy="22" r="3.6" fill="#38bdf8"/></svg>`
   };
 
-  // === 5. DEKORACJE NAGŁÓWKA ===
+  // === 5. DEKORACJE NAGŁÓWKA (ORYGINAŁ + 5 NOWYCH) ===
   const BUNTING_SVG = (extraClass = '') => `
     <svg class="season-bunting ${extraClass}" viewBox="0 0 600 28" preserveAspectRatio="none" fill="none">
       <path d="M0,2 Q150,14 300,4 T600,2" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
@@ -356,10 +607,15 @@
     pizzaLine: () => `<span class="season-top-line" style="background:repeating-linear-gradient(90deg,#ef4444 0 18px,#fbbf24 18px 36px);opacity:0.65;"></span>`,
     glazeLine: () => `<span class="season-top-line" style="background:linear-gradient(90deg,transparent,#f59e0b 25%,#f472b6 50%,#fbbf24 75%,transparent);"></span>`,
     autumnLine: () => `<span class="season-top-line" style="background:linear-gradient(90deg,transparent,#ea580c,#fbbf24,#b45309,transparent);"></span>`,
-    electricLine: () => `<span class="season-top-line" style="background:linear-gradient(90deg,transparent,#38bdf8,#bae6fd,#38bdf8,transparent);box-shadow:0 0 10px rgba(56,189,248,0.65);"></span>`
+    electricLine: () => `<span class="season-top-line" style="background:linear-gradient(90deg,transparent,#38bdf8,#bae6fd,#38bdf8,transparent);box-shadow:0 0 10px rgba(56,189,248,0.65);"></span>`,
+    neonBar: () => `<span class="season-neon-bar"></span>`,
+    accentAurora: () => `<span class="season-accent-aurora"></span>`,
+    accentWave: () => `<svg class="season-wave-bar" viewBox="0 0 600 24" preserveAspectRatio="none" fill="none"><path d="M0,14 Q75,2 150,14 T300,14 T450,14 T600,14" stroke="var(--season-accent,#38bdf8)" stroke-width="2"/></svg>`,
+    radar: () => `<span class="season-radar-ring"></span>`,
+    accentRibbon: () => `<span class="season-accent-ribbon"></span>`
   };
 
-  // === 6. ROZPOZNAWANIE DATY (43 GŁÓWNE + 100+ MINI-ŚWIĄT) ===
+  // === 6. ROZPOZNAWANIE DATY (208 PEŁNYCH + 121 MINI) ===
   function getAutoSelection() {
     const now = new Date();
     const y = now.getFullYear();
@@ -416,6 +672,9 @@
     if (m === 11 && (d === 29 || d === 30)) return { key: 'andrzejki' };
 
     if (d === 13 && now.getDay() === 5) return { key: 'piatek-13' };
+
+    const extraKey = EXTRA_BY_DATE[`${m}-${d}`];
+    if (extraKey && THEMES[extraKey]) return { key: extraKey };
 
     const mini = MINI_DAYS.find(([mm, dd]) => mm === m && dd === d);
     if (mini) {
@@ -629,7 +888,7 @@
     }
   }
 
-  // === 8. EFEKTY CZĄSTECZEK W TLE ===
+  // === 8. EFEKTY CZĄSTECZEK W TLE (ORYGINAŁ + 7 NOWYCH) ===
   let effectRafId = null;
   let effectResizeHandler = null;
   let triggerExtraBurst = null;
@@ -684,10 +943,11 @@
     ctx.restore();
   }
 
-  function startEffect(type) {
+  function startEffect(type, accentHex) {
     stopEffect();
     if (!type || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const accent = accentHex || '#38bdf8';
     const canvas = document.createElement('canvas');
     canvas.id = 'seasonCanvas';
     canvas.setAttribute('aria-hidden', 'true');
@@ -709,32 +969,36 @@
 
     function initItems() {
       const count =
-        type === 'snow' ? 75 :
+        type === 'snow' || type === 'rain' ? 75 :
         type === 'matrix' ? 58 :
         type === 'sugar' ? 60 :
         type === 'confetti' || type === 'balloonsConfetti' || type === 'wojciechBday' ? 46 :
         type === 'hyperspace' ? 55 :
-        type === 'april' || type === 'comic' ? 18 :
-        type === 'balloons' ? 14 :
+        type === 'april' || type === 'comic' || type === 'rings' ? 16 :
+        type === 'balloons' || type === 'orbs' ? 18 :
+        type === 'bubbles' ? 26 :
         type === 'steam' ? 22 : 34;
 
       const palette =
         type === 'confetti' || type === 'balloonsConfetti' || type === 'balloons' || type === 'wojciechBday'
           ? ['#fbbf24', '#a78bfa', '#60a5fa', '#34d399', '#f472b6'] :
         type === 'petals' ? ['#fbcfe8', '#f9a8d4', '#86efac'] :
+        type === 'sakura' ? ['#fbcfe8', '#f472b6', '#fda4af', '#fff1f2'] :
         type === 'leaves' ? ['#fb923c', '#f59e0b', '#ea580c'] :
         type === 'easter' ? ['#fde047', '#86efac', '#f9a8d4'] :
         type === 'pixels' ? ['#22d3ee', '#e879f9', '#818cf8', '#34d399'] :
+        type === 'blocks' ? [accent, '#ffffff', '#94a3b8'] :
         type === 'triangles' ? ['#f59e0b', '#fb923c', '#ef4444'] :
         type === 'plSparks' ? ['#ffffff', '#ef4444'] :
         type === 'mystic' ? ['#a78bfa', '#fde68a', '#c084fc'] :
         type === 'april' ? ['#a3e635', '#f43f5e', '#facc15'] :
         type === 'comic' ? ['#facc15', '#ef4444', '#38bdf8'] :
-        type === 'notes' ? ['#ec4899', '#8b5cf6', '#38bdf8'] : ['#ffffff'];
+        type === 'notes' ? [accent, '#8b5cf6', '#38bdf8'] : [accent];
 
       const risingTypes = new Set([
         'halloween', 'crimson', 'embers', 'hearts', 'sparkles', 'paws', 'pixels',
-        'balloons', 'steam', 'sparks', 'plSparks', 'mystic', 'diamonds', 'april', 'notes', 'comic'
+        'balloons', 'steam', 'sparks', 'accentSparks', 'plSparks', 'mystic',
+        'diamonds', 'april', 'notes', 'comic', 'bubbles', 'orbs'
       ]);
 
       items = Array.from({ length: count }, () => ({
@@ -742,9 +1006,14 @@
         y: Math.random() * h,
         r: type === 'snow' ? (Math.random() < 0.16 ? Math.random() * 3.2 + 2.4 : Math.random() * 2 + 0.9) :
            type === 'balloons' ? (9 + Math.random() * 7) :
+           type === 'bubbles' ? (4 + Math.random() * 7) :
+           type === 'orbs' ? (10 + Math.random() * 18) :
+           type === 'rings' ? (Math.random() * 36 + 6) :
            type === 'steam' ? (10 + Math.random() * 14) : (Math.random() * 2.4 + 1.2),
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: type === 'matrix' ? (2.2 + Math.random() * 2.6) :
+        vx: type === 'rain' ? -1.4 : (Math.random() - 0.5) * 0.7,
+        vy: type === 'rain' ? (6.5 + Math.random() * 4.5) :
+            type === 'matrix' ? (2.2 + Math.random() * 2.6) :
+            type === 'rings' ? 0 :
             risingTypes.has(type) ? -(Math.random() * 0.8 + 0.3) : (Math.random() * 1.1 + 0.4),
         alpha: Math.random() * 0.55 + 0.22,
         phase: Math.random() * Math.PI * 2,
@@ -811,7 +1080,7 @@
     }
 
     function spawnConfettiBurst(cx, cy, customColors) {
-      const colors = customColors || ['#fbbf24', '#a78bfa', '#60a5fa', '#34d399', '#f472b6', '#a3e635'];
+      const colors = customColors || [accent, '#fbbf24', '#a78bfa', '#60a5fa', '#34d399', '#f472b6'];
       for (let i = 0; i < 52; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = 2 + Math.random() * 6.4;
@@ -826,6 +1095,7 @@
     triggerExtraBurst = (x, y, mode) => {
       if (mode === 'fw') spawnFirework(x, y);
       else if (mode === 'hearts') spawnConfettiBurst(x ?? w / 2, y ?? h * 0.25, ['#fb7185', '#f43f5e', '#f472b6', '#fda4af']);
+      else if (Array.isArray(mode)) spawnConfettiBurst(x ?? w / 2, y ?? h * 0.25, mode);
       else spawnConfettiBurst(x ?? w / 2, y ?? h * 0.25);
     };
 
@@ -862,7 +1132,7 @@
             s.y = cy + (Math.random() - 0.5) * h * 0.45;
             s.z = Math.random() * 0.9 + 0.2;
           }
-          ctx.strokeStyle = `rgba(186, 230, 253, ${s.alpha * 0.55})`;
+          ctx.strokeStyle = hexToRgba(accent, s.alpha * 0.6);
           ctx.lineWidth = s.r * 0.55; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - dx * 0.06, s.y - dy * 0.06); ctx.stroke();
         }
         effectRafId = requestAnimationFrame(draw);
@@ -881,20 +1151,53 @@
           ctx.strokeStyle = `rgba(199, 210, 254, ${m.life * 0.8})`;
           ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 6, m.y - m.vy * 6); ctx.stroke();
         }
+      } else if (type === 'rings') {
+        for (const p of items) {
+          p.r += 0.35 * speedMult;
+          if (p.r > 48) { p.r = 4; p.x = Math.random() * w; p.y = Math.random() * h; }
+          ctx.strokeStyle = hexToRgba(accent, (1 - p.r / 48) * 0.36);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+        }
       } else {
         for (const p of items) {
           p.phase += 0.02;
-          p.x += (p.vx + Math.sin(p.phase) * 0.35) * (type === 'matrix' ? 0 : speedMult);
+          p.x += (p.vx + (type === 'rain' ? 0 : Math.sin(p.phase) * 0.35)) * (type === 'matrix' ? 0 : speedMult);
           p.y += p.vy * speedMult;
           p.rot += 0.025;
 
-          const pad = (type === 'balloons' || type === 'steam' || type === 'april' || type === 'comic') ? 55 : 14;
+          const pad = (type === 'balloons' || type === 'steam' || type === 'april' || type === 'comic' || type === 'orbs') ? 55 : 18;
           if (p.y > h + pad) { p.y = -pad; p.x = Math.random() * w; }
           if (p.y < -pad) { p.y = h + pad; p.x = Math.random() * w; }
           if (p.x > w + pad) p.x = -pad;
           if (p.x < -pad) p.x = w + pad;
 
-          if (type === 'snow' || type === 'sugar') {
+          if (type === 'rain') {
+            ctx.strokeStyle = hexToRgba(accent, p.alpha * 0.45);
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 2, p.y + p.vy * 1.9); ctx.stroke();
+          } else if (type === 'bubbles') {
+            ctx.strokeStyle = hexToRgba(accent, p.alpha * 0.55);
+            ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = `rgba(255,255,255,${p.alpha * 0.35})`;
+            ctx.beginPath(); ctx.arc(p.x - p.r * 0.32, p.y - p.r * 0.32, Math.max(1, p.r * 0.22), 0, Math.PI * 2); ctx.fill();
+          } else if (type === 'orbs') {
+            const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+            g.addColorStop(0, hexToRgba(accent, p.alpha * 0.24));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          } else if (type === 'sakura') {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha * 0.72; ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.ellipse(0, 0, p.r * 2.1, p.r * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          } else if (type === 'blocks') {
+            ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha * 0.45;
+            const sz = Math.round(p.r * 3.4);
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
+            ctx.globalAlpha = 1;
+          } else if (type === 'snow' || type === 'sugar') {
             const isWhiteTheme = document.documentElement.getAttribute('data-season') === 'dzien-bieli';
             ctx.fillStyle = isWhiteTheme ? `rgba(148, 163, 184, ${p.alpha * 0.6})` : (type === 'sugar' ? `rgba(255, 248, 230, ${p.alpha * 0.85})` : `rgba(240, 248, 255, ${p.alpha})`);
             ctx.beginPath(); ctx.arc(p.x, p.y, type === 'sugar' ? p.r * 0.72 : p.r, 0, Math.PI * 2); ctx.fill();
@@ -904,8 +1207,8 @@
           } else if (type === 'crimson') {
             ctx.fillStyle = `rgba(220, 38, 38, ${p.alpha * 0.82})`;
             ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.95, 0, Math.PI * 2); ctx.fill();
-          } else if (type === 'sparks') {
-            ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha * 0.8})`;
+          } else if (type === 'sparks' || type === 'accentSparks') {
+            ctx.fillStyle = hexToRgba(type === 'accentSparks' ? accent : '#38bdf8', p.alpha * 0.8);
             ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill();
           } else if (type === 'plSparks' || type === 'mystic') {
             ctx.globalAlpha = 0.2 + (Math.sin(p.phase * 2) + 1) * 0.34;
@@ -924,7 +1227,7 @@
             ctx.fillText(p.char, p.x, p.y);
             ctx.globalAlpha = 1;
           } else if (type === 'binary' || type === 'pi') {
-            ctx.fillStyle = type === 'pi' ? `rgba(56, 189, 248, ${p.alpha * 0.55})` : `rgba(34, 197, 94, ${p.alpha * 0.6})`;
+            ctx.fillStyle = hexToRgba(type === 'pi' ? '#38bdf8' : accent, p.alpha * 0.58);
             ctx.font = '13px ui-monospace, monospace'; ctx.fillText(p.char, p.x, p.y);
           } else if (type === 'april' || type === 'comic' || type === 'notes') {
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.phase) * 0.24);
@@ -947,7 +1250,7 @@
             ctx.globalAlpha = 1;
           } else if (type === 'diamonds') {
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4 + p.rot * 0.3);
-            ctx.globalAlpha = p.alpha * 0.45; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.2;
+            ctx.globalAlpha = p.alpha * 0.48; ctx.strokeStyle = accent; ctx.lineWidth = 1.2;
             ctx.strokeRect(-p.r, -p.r, p.r * 2, p.r * 2); ctx.restore();
           } else if (type === 'triangles') {
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
@@ -969,7 +1272,7 @@
           drawVectorBat(ctx, b.x, b.y, b.size, b.flap, 'rgba(168, 85, 247, 0.28)');
         }
       } else if (type === 'paws') {
-        const pawCol = document.documentElement.getAttribute('data-season') === 'dzien-kota' ? 'rgba(192, 132, 252, 0.25)' : 'rgba(224, 159, 90, 0.25)';
+        const pawCol = document.documentElement.getAttribute('data-season') === 'dzien-kota' ? 'rgba(192, 132, 252, 0.25)' : hexToRgba(accent, 0.25);
         for (const pw of extras) {
           pw.phase += 0.015; pw.y += pw.vy * speedMult; pw.x += Math.sin(pw.phase) * 0.3;
           if (pw.y < -25) { pw.y = h + 25; pw.x = Math.random() * w; }
@@ -990,6 +1293,14 @@
 
       for (let i = bursts.length - 1; i >= 0; i--) {
         const c = bursts[i];
+        if (c.kind === 'fw') {
+          const px = c.x, py = c.y;
+          c.x += c.vx; c.y += c.vy; c.vx *= 0.985; c.vy = c.vy * 0.985 + 0.032; c.life -= 0.015;
+          if (c.life <= 0) { bursts.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(${c.col}, ${c.life * 0.85})`;
+          ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(c.x, c.y); ctx.stroke();
+          continue;
+        }
         if (c.kind !== 'cf') continue;
         c.x += c.vx; c.y += c.vy; c.vy += 0.09; c.vx *= 0.985; c.rot += 0.12; c.life -= 0.014;
         if (c.life <= 0) { bursts.splice(i, 1); continue; }
@@ -1039,7 +1350,7 @@
     return days > 0 ? `${prefix}: ${days}d ${hrs}:${mins}:${secs}` : `${prefix}: ${hrs}:${mins}:${secs}`;
   }
 
-  // === 10. INTERAKTYWNE AKCJE PIGUŁEK ===
+  // === 10. INTERAKTYWNE AKCJE PIGUŁEK (STARE + NOWE DYNAMICZNE) ===
   function attachInteraction(pill, cfg, title) {
     const state = { count: 0, toggled: false };
 
@@ -1106,6 +1417,63 @@
       state.count++;
       const x = e.clientX, y = e.clientY;
 
+      if (cfg.interactive.startsWith('dyn:')) {
+        const mode = cfg.interactive.slice(4);
+        const raw = String(cfg.interData || '');
+        const msg = raw.replace(/\{n\}/g, String(state.count));
+
+        if (mode === 'counter') {
+          playNotes([[440 + (state.count % 6) * 45, 0, 0.08]], 'triangle');
+          if (state.count % 5 === 0 && triggerExtraBurst) triggerExtraBurst(x, y);
+          notifyToast(msg);
+        } else if (mode === 'quote') {
+          const arr = raw.split('|');
+          playNotes([[523, 0, 0.08], [659, 0.07, 0.1]], 'sine');
+          notifyToast(arr[(state.count - 1) % arr.length].replace(/\{n\}/g, String(state.count)));
+        } else if (mode === 'dice') {
+          const arr = raw.split('|');
+          if (triggerExtraBurst) triggerExtraBurst(x, y);
+          playNotes([[392, 0, 0.06], [523, 0.06, 0.06], [659, 0.12, 0.12]], 'triangle');
+          notifyToast(arr[Math.floor(Math.random() * arr.length)].replace(/\{n\}/g, String(state.count)));
+        } else if (mode === 'boost') {
+          if (boostEffectFn) boostEffectFn();
+          if (triggerExtraBurst) triggerExtraBurst(x, y);
+          playNotes([[330, 0, 0.08], [494, 0.07, 0.14]], 'sawtooth');
+          notifyToast(msg);
+        } else if (mode === 'burst') {
+          if (triggerExtraBurst) triggerExtraBurst(x, y);
+          playNotes([[523, 0, 0.08], [784, 0.08, 0.14]], 'triangle');
+          notifyToast(msg);
+        } else if (mode === 'synth') {
+          const chords = [
+            [[261.6, 0, 0.12], [329.6, 0.1, 0.12], [392, 0.2, 0.18]],
+            [[293.7, 0, 0.12], [369.9, 0.1, 0.12], [440, 0.2, 0.18]],
+            [[329.6, 0, 0.12], [415.3, 0.1, 0.12], [493.9, 0.2, 0.18]],
+            [[392, 0, 0.12], [493.9, 0.1, 0.12], [587.3, 0.2, 0.2]]
+          ];
+          playNotes(chords[state.count % chords.length], 'triangle');
+          if (triggerExtraBurst) triggerExtraBurst(x, y);
+          notifyToast(msg);
+        } else if (mode === 'toggle') {
+          const parts = raw.split('|');
+          const altCol = parts[0] || '#f472b6';
+          state.toggled = !state.toggled;
+          const nextCol = state.toggled ? altCol : cfg.color;
+          document.documentElement.style.setProperty('--season-accent', nextCol);
+          document.documentElement.style.setProperty('--season-border', hexToRgba(nextCol, 0.44));
+          document.documentElement.style.setProperty('--live', nextCol);
+          document.documentElement.style.setProperty('--dyn-glow', hexToRgba(nextCol, 0.5));
+          playNotes(state.toggled ? [[520, 0, 0.12]] : [[380, 0, 0.12]], 'sine');
+          notifyToast(state.toggled ? (parts[1] || 'Zmieniono kolor motywu!') : (parts[2] || parts[1] || 'Powrót do koloru bazowego!'));
+        } else if (mode === 'flash') {
+          if (triggerExtraBurst) triggerExtraBurst(x, y, 'fw');
+          if (boostEffectFn) boostEffectFn();
+          playNotes([[520, 0, 0.08], [780, 0.06, 0.14]], 'triangle');
+          notifyToast(msg);
+        }
+        return;
+      }
+
       switch (cfg.interactive) {
         case 'snowstorm':
           if (boostEffectFn) boostEffectFn();
@@ -1114,6 +1482,60 @@
         case 'firework':
           if (triggerExtraBurst) triggerExtraBurst(x, y, 'fw');
           playNotes([[520, 0, 0.07], [780, 0.06, 0.12]], 'triangle');
+          break;
+        case 'trzechKroli':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#fcd34d', '#fbbf24', '#fef3c7']);
+          notifyToast(['Dar #1: Złoto 👑', 'Dar #2: Kadzidło ✨', 'Dar #3: Mirra 🏺'][(state.count - 1) % 3]);
+          break;
+        case 'babciaDziadek':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#fbbf24', '#f472b6', '#fde68a']);
+          notifyToast(`Wysłano ciepłe uściski dla Babci i Dziadka! (#${state.count}) 💛`);
+          break;
+        case 'kobiet':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#f472b6', '#fbcfe8', '#4ade80']);
+          notifyToast(`Podarowano tulipanów: ${state.count} 🌷`);
+          break;
+        case 'mezczyzn':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#60a5fa', '#93c5fd', '#ffffff']);
+          notifyToast(`Styl i klasa +${state.count * 100}! 👔`);
+          break;
+        case 'wiosna':
+          if (boostEffectFn) boostEffectFn();
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#4ade80', '#f9a8d4', '#fde047']);
+          notifyToast(`Zakwitło wiosennych kwiatów: ${state.count} 🌸`);
+          break;
+        case 'ziemia':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#34d399', '#4ade80', '#38bdf8']);
+          notifyToast(`Posadzono wirtualnych drzew: ${state.count} 🌍🌳`);
+          break;
+        case 'matki':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, 'hearts');
+          notifyToast(`Wysłano bukietów dla Mamy: ${state.count} 💐`);
+          break;
+        case 'lato':
+          if (boostEffectFn) boostEffectFn();
+          notifyToast(`Złapano promieni letniego słońca: ${state.count} ☀️`);
+          break;
+        case 'ojca':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#60a5fa', '#fbbf24', '#ffffff']);
+          notifyToast(`Przybito piątek z Tatą: ${state.count} 🏆`);
+          break;
+        case 'jesien':
+          if (boostEffectFn) boostEffectFn();
+          notifyToast(`Jesienny podmuch porwał liście! (#${state.count}) 🍂`);
+          break;
+        case 'chlopaka':
+          if (boostEffectFn) boostEffectFn();
+          playNotes([[440, 0, 0.08], [660, 0.07, 0.12]], 'triangle');
+          notifyToast(`Poziom energii: ${state.count * 100}% ⚡`);
+          break;
+        case 'niepodleglosc':
+          if (triggerExtraBurst) triggerExtraBurst(x, y, ['#ffffff', '#ef4444']);
+          notifyToast(`11 listopada • Biało-czerwona salwa #${state.count} 🇵🇱`);
+          break;
+        case 'najdluzszaNoc':
+          if (boostEffectFn) boostEffectFn();
+          notifyToast(`Spadająca gwiazda w najdłuższą noc #${state.count} ✨`);
           break;
         case 'wojciechBday':
           if (triggerExtraBurst) triggerExtraBurst(x, y);
@@ -1248,7 +1670,7 @@
     });
   }
 
-  // === 11. PUBLICZNY PRZEŁĄCZNIK MOTYWU (DLA WSZYSTKICH) ===
+  // === 11. PUBLICZNY PRZEŁĄCZNIK MOTYWU (DLA WSZYSTKICH PODSTRON) ===
   function ensurePublicToggle(hasAnyThemeAvailable) {
     const bar = document.querySelector('.utility-bar') || document.querySelector('.topbar');
     if (!bar) return;
@@ -1321,10 +1743,11 @@
     seasonTimeouts = [];
     matrixColor = '#00ff41';
 
-    document.documentElement.classList.remove('april-comic-mode', 'april-invert-mode');
-    document.documentElement.style.removeProperty('--season-accent');
-    document.documentElement.style.removeProperty('--live');
-    document.documentElement.style.removeProperty('--mini-color');
+    const root = document.documentElement;
+    root.classList.remove('april-comic-mode', 'april-invert-mode');
+    root.removeAttribute('data-season-dyn');
+    root.removeAttribute('data-season-fx');
+    ['--season-accent', '--season-border', '--live', '--mini-color', '--dyn-bg', '--dyn-glow'].forEach((p) => root.style.removeProperty(p));
 
     document.querySelectorAll('.season-injected').forEach((el) => el.remove());
     document.querySelectorAll('.season-header-anchor').forEach((el) => el.classList.remove('season-header-anchor'));
@@ -1350,10 +1773,11 @@
 
     const { header, title } = findTargets();
     const lang = localStorage.getItem('mecepy_lang') || document.documentElement.lang || 'pl';
+    const root = document.documentElement;
 
     if (key === 'mini-dzien' && sel.mini) {
-      document.documentElement.setAttribute('data-season', 'mini-dzien');
-      document.documentElement.style.setProperty('--mini-color', sel.mini.color || '#93c5fd');
+      root.setAttribute('data-season', 'mini-dzien');
+      root.style.setProperty('--mini-color', sel.mini.color || '#93c5fd');
       if (header) {
         const row = document.createElement('div');
         row.className = 'season-pill-row season-injected';
@@ -1373,11 +1797,21 @@
 
     const cfg = THEMES[key];
     if (!cfg) {
-      document.documentElement.removeAttribute('data-season');
+      root.removeAttribute('data-season');
       return;
     }
 
-    document.documentElement.setAttribute('data-season', key);
+    root.setAttribute('data-season', key);
+
+    if (cfg.dyn) {
+      root.setAttribute('data-season-dyn', '1');
+      if (cfg.styleFx) root.setAttribute('data-season-fx', cfg.styleFx);
+      root.style.setProperty('--season-accent', cfg.color);
+      root.style.setProperty('--season-border', hexToRgba(cfg.color, 0.42));
+      root.style.setProperty('--live', cfg.color);
+      root.style.setProperty('--dyn-glow', hexToRgba(cfg.color, 0.48));
+      root.style.setProperty('--dyn-bg', `radial-gradient(ellipse at 50% 0%, ${cfg.bgTop || '#161e33'} 0%, #08090c 74%)`);
+    }
 
     if (cfg.wojciechMode) applyWojciechTakeover();
     else if (cfg.aprilMode) applyPrimaAprilisTexts();
@@ -1449,7 +1883,7 @@
       }
     }
 
-    startEffect(cfg.effect);
+    startEffect(cfg.effect, cfg.color);
   }
 
   // === 13. UKRYTE MENU WYBORU MOTYWU ("motyw" NA STRONIE GŁÓWNEJ) ===
@@ -1476,6 +1910,11 @@
     }
 
     function selectTheme(choice) {
+      if (choice === '__random__') {
+        const keys = Object.keys(THEMES);
+        choice = keys[Math.floor(Math.random() * keys.length)];
+        notifyToast(`Wylosowano motyw: ${THEMES[choice].menuPL || choice}`);
+      }
       setUserDisabled(false);
       try {
         if (choice === '__auto__') sessionStorage.removeItem(MANUAL_KEY);
@@ -1499,22 +1938,26 @@
         <div class="season-picker-modal" role="dialog" aria-modal="true" aria-label="Wybór motywu">
           <div class="season-picker-head">
             <div>
-              <div class="season-picker-title">Ukryte menu motywów (${Object.keys(THEMES).length} specjalnych)</div>
-              <div class="season-picker-sub">Plus ${MINI_DAYS.length} świąt nietypowych w Kalendarzu Świąt</div>
+              <div class="season-picker-title">Ukryte menu motywów (${Object.keys(THEMES).length} pełnych)</div>
+              <div class="season-picker-sub">Plus ${MINI_DAYS.length} mini-świąt w Kalendarzu Świąt (pokryte 366 dni)</div>
             </div>
             <button type="button" class="season-picker-close" id="seasonPickerClose" aria-label="Zamknij">✕</button>
           </div>
           <div class="season-picker-search-wrap">
-            <input type="text" class="season-picker-search" id="seasonPickerSearch" placeholder="Szukaj motywu (np. Google, biały, Wojciech, Matrix, Miś)..." />
+            <input type="text" class="season-picker-search" id="seasonPickerSearch" placeholder="Szukaj motywu (np. Cyberpunk, GameBoy, Sakura, Google, Pizza, 12.01)..." />
           </div>
           <div class="season-picker-modes">
             <button type="button" class="season-picker-btn" data-pick="__auto__" style="--btn-accent:#34d399;">
               <span class="season-picker-dot"></span>
-              <span class="season-picker-name">Automatyczny (wg daty)</span>
+              <span class="season-picker-name">Automatyczny</span>
             </button>
             <button type="button" class="season-picker-btn" data-pick="__none__" style="--btn-accent:#a1a6b3;">
               <span class="season-picker-dot"></span>
-              <span class="season-picker-name">Domyślny (czysty kosmos)</span>
+              <span class="season-picker-name">Czysty kosmos</span>
+            </button>
+            <button type="button" class="season-picker-btn" data-pick="__random__" style="--btn-accent:#c084fc;">
+              <span class="season-picker-dot"></span>
+              <span class="season-picker-name">Losuj motyw 🎲</span>
             </button>
           </div>
           <div class="season-picker-grid" id="seasonPickerGrid"></div>
@@ -1530,7 +1973,8 @@
         grid.innerHTML = '';
         Object.entries(THEMES).forEach(([key, cfg]) => {
           const label = cfg.menuPL || cfg.pl.split(' • ')[0];
-          if (q && !label.toLowerCase().includes(q) && !key.includes(q)) return;
+          const hay = `${label} ${key} ${cfg.dateLabel || ''} ${cfg.badge || ''}`.toLowerCase();
+          if (q && !hay.includes(q)) return;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'season-picker-btn';
