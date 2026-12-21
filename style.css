@@ -443,6 +443,7 @@ body {
 }
 
 .project-tile {
+  --tile-acc: #f3f4f6;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -457,14 +458,38 @@ body {
   color: var(--text);
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--border);
-  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  overflow: hidden;
+  transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), background 0.28s var(--ease), box-shadow 0.28s var(--ease);
 }
+
+/* Subtelna aura w kolorze projektu widoczna po najechaniu */
+.project-tile.active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--tile-acc) 18%, transparent), transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.project-tile.active:hover::before {
+  opacity: 1;
+}
+
+/* Akcenty dopasowane do konkretnych stron */
+.project-tile[data-icon="cards"]    { --tile-acc: #fb7185; }
+.project-tile[data-icon="tools"]    { --tile-acc: #38bdf8; }
+.project-tile[data-icon="gamepad"]  { --tile-acc: #34d399; }
+.project-tile[data-icon="vault"]    { --tile-acc: #fbbf24; }
+.project-tile[data-icon="cocktail"] { --tile-acc: #2dd4bf; }
+.project-tile[data-icon="sparkles"] { --tile-acc: #a78bfa; }
 
 .project-tile.active:hover {
   transform: translateY(-3px);
   background: var(--surface-hover);
-  border-color: var(--border-hover);
-  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.9);
+  border-color: color-mix(in srgb, var(--tile-acc) 55%, rgba(255, 255, 255, 0.18));
+  box-shadow: 0 14px 32px -16px color-mix(in srgb, var(--tile-acc) 50%, #000000), 0 10px 26px -14px rgba(0, 0, 0, 0.9);
 }
 
 .project-tile.active:active {
@@ -479,43 +504,203 @@ body {
 }
 
 .project-tile.soon:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--text-secondary);
 }
 
 .tile-icon {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   color: inherit;
-  transition: transform 0.25s var(--ease);
+  transition: transform 0.3s var(--ease), color 0.3s var(--ease), filter 0.3s var(--ease);
 }
 
 .project-tile.active:hover .tile-icon {
-  transform: scale(1.06);
+  color: var(--tile-acc);
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tile-acc) 45%, transparent));
 }
 
 .tile-icon svg {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.55;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  overflow: visible;
 }
 
 .tile-name {
+  position: relative;
+  z-index: 1;
   font-size: 0.92rem;
   font-weight: 500;
   line-height: 1.25;
 }
 
 .tile-meta {
+  position: relative;
+  z-index: 1;
   font-size: 0.72rem;
   color: var(--text-muted);
 }
+
+/* --- ANIMACJE IKON PROJEKTÓW --- */
+
+/* 1. MECEPY VAULT: obrót koła skarbca + rozświetlenie rdzenia */
+.ico-vault-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.65s var(--ease);
+}
+.ico-vault-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: currentColor;
+  opacity: 0.55;
+  animation: icoVaultIdle 3.2s ease-in-out infinite;
+  transition: opacity 0.25s ease, transform 0.35s var(--ease);
+}
+.project-tile:hover .ico-vault-wheel {
+  transform: rotate(90deg);
+}
+.project-tile:hover .ico-vault-core {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+/* 2. MECEPY BAR: przechył kieliszka, podświetlenie płynu i unoszące się bąbelki */
+.ico-cocktail-glass {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  transition: transform 0.4s var(--ease);
+}
+.ico-cocktail-liquid {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.16;
+  transition: opacity 0.35s var(--ease);
+}
+.ico-cocktail-garnish {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.4s var(--ease);
+}
+.ico-cocktail-b1,
+.ico-cocktail-b2,
+.ico-cocktail-b3 {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.45;
+  animation: icoBubbleFloat 3.4s ease-in-out infinite;
+}
+.ico-cocktail-b2 { animation-delay: -1.1s; }
+.ico-cocktail-b3 { animation-delay: -2.2s; }
+
+.project-tile:hover .ico-cocktail-glass {
+  transform: rotate(-7deg) translateY(-0.5px);
+}
+.project-tile:hover .ico-cocktail-liquid {
+  opacity: 0.38;
+}
+.project-tile:hover .ico-cocktail-garnish {
+  transform: rotate(12deg);
+}
+.project-tile:hover .ico-cocktail-b1,
+.project-tile:hover .ico-cocktail-b2,
+.project-tile:hover .ico-cocktail-b3 {
+  animation-duration: 1.25s;
+  opacity: 0.95;
+}
+
+/* 3. KARCIANKA: wachlarzowe rozchylenie kart + puls serca */
+.ico-cards-back,
+.ico-cards-front {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  transition: transform 0.38s var(--ease);
+}
+.ico-cards-fill {
+  fill: var(--surface-solid);
+}
+.ico-cards-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.3s var(--ease), fill 0.3s ease;
+}
+.project-tile:hover .ico-cards-back {
+  transform: translate(1.8px, -0.5px) rotate(11deg);
+}
+.project-tile:hover .ico-cards-front {
+  transform: translate(-1.2px, -0.5px) rotate(-6deg);
+}
+.project-tile:hover .ico-cards-heart {
+  fill: currentColor;
+  animation: icoHeartBeat 0.9s ease-in-out infinite;
+}
+
+/* 4. NARZĘDZIA: płynny przesuw suwaków */
+.ico-tools-k1,
+.ico-tools-k2,
+.ico-tools-k3 {
+  fill: var(--surface-solid);
+  transition: transform 0.42s var(--ease), fill 0.28s ease;
+}
+.project-tile:hover .ico-tools-k1 { transform: translateX(5px); fill: currentColor; }
+.project-tile:hover .ico-tools-k2 { transform: translateX(-6px); fill: currentColor; }
+.project-tile:hover .ico-tools-k3 { transform: translateX(4.5px); fill: currentColor; }
+
+/* 5. STUDIO KOMEND MC: lekki przechył pada i puls przycisków */
+.ico-pad-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--ease);
+}
+.ico-pad-b1,
+.ico-pad-b2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: currentColor;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+.project-tile:hover .ico-pad-body {
+  transform: rotate(-5deg) translateY(-1px);
+}
+.project-tile:hover .ico-pad-b1 {
+  opacity: 1;
+  animation: icoPadBlink 0.7s ease-in-out infinite;
+}
+.project-tile:hover .ico-pad-b2 {
+  opacity: 1;
+  animation: icoPadBlink 0.7s ease-in-out 0.35s infinite;
+}
+
+/* 6. ZAPASOWE IKONY: code, lock, wrench, sparkles */
+.ico-code-l,
+.ico-code-r,
+.ico-code-slash,
+.ico-lock-shackle,
+.ico-wrench-body,
+.ico-sparkle-1,
+.ico-sparkle-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--ease), opacity 0.3s ease;
+}
+.project-tile:hover .ico-code-l { transform: translateX(-1.8px); }
+.project-tile:hover .ico-code-r { transform: translateX(1.8px); }
+.project-tile:hover .ico-code-slash { transform: scaleY(1.08); }
+.project-tile:hover .ico-lock-shackle { transform: translateY(-2px); }
+.project-tile:hover .ico-wrench-body { transform: rotate(-16deg); }
+.project-tile:hover .ico-sparkle-1 { transform: rotate(24deg) scale(1.06); }
+.project-tile:hover .ico-sparkle-2 { transform: rotate(-28deg) scale(1.18); }
 
 /* Prawy panel: szerokie przyciski podstron */
 .nav-stack {
@@ -1112,6 +1297,26 @@ body {
   50% { transform: translate(2px, -1px); text-shadow: -2px 0 #a78bfa, 2px 0 #60a5fa; }
   75% { transform: translate(-1px, 2px); text-shadow: 2px 0 #f87171, -2px 0 #34d399; }
   100% { transform: translate(0, 0); text-shadow: none; }
+}
+
+@keyframes icoVaultIdle {
+  0%, 100% { opacity: 0.45; transform: scale(0.95); }
+  50% { opacity: 0.9; transform: scale(1.1); }
+}
+
+@keyframes icoBubbleFloat {
+  0%, 100% { transform: translateY(1.2px); opacity: 0.25; }
+  50% { transform: translateY(-2.4px); opacity: 0.9; }
+}
+
+@keyframes icoHeartBeat {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+}
+
+@keyframes icoPadBlink {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.3); opacity: 1; }
 }
 
 /* Responsywność — tablety i telefony */
