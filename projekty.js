@@ -24,11 +24,11 @@ window.PROJEKTY = [
     aktywny: true
   },
   {
-    nazwaPL: 'Wkrótce',
-    nazwaEN: 'Coming soon',
-    ikona: 'code',
-    link: '',
-    aktywny: false
+    nazwaPL: 'Vault',
+    nazwaEN: 'Vault',
+    ikona: 'lock',
+    link: 'https://mecepy.github.io/Vault/',
+    aktywny: true
   },
   {
     nazwaPL: 'Wkrótce',
