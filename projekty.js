@@ -31,8 +31,8 @@ window.PROJEKTY = [
     aktywny: true
   },
   {
-    nazwaPL: 'Wkrótce',
-    nazwaEN: 'Coming soon',
+    nazwaPL: 'Interaktywny Barman🍷',
+    nazwaEN: 'Powstaje ...',
     ikona: 'wrench',
     link: '',
     aktywny: false
