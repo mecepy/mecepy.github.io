@@ -1,5 +1,5 @@
 // LISTA PROJEKTÓW WYŚWIETLANYCH PO LEWEJ STRONIE
-// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'lock', 'wrench', 'sparkles'
+// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'lock', 'wrench', 'sparkles', 'vault', 'cocktail'
 
 window.PROJEKTY = [
   {
@@ -26,14 +26,14 @@ window.PROJEKTY = [
   {
     nazwaPL: 'MECEPY VAULT',
     nazwaEN: 'MECEPY VAULT',
-    ikona: 'lock',
+    ikona: 'vault',
     link: 'https://mecepy.github.io/Vault/',
     aktywny: true
   },
   {
     nazwaPL: 'MECEPY BAR',
     nazwaEN: 'MECEPY BAR',
-    ikona: 'sparkles',
+    ikona: 'cocktail',
     link: 'https://mecepy.github.io/bar/',
     aktywny: true
   },
