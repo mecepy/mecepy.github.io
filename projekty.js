@@ -28,7 +28,7 @@ window.PROJEKTY = [
     nazwaEN: 'Vault',
     ikona: 'lock',
     link: 'https://mecepy.github.io/Vault/',
-    aktywny: false
+    aktywny: true
   },
   {
     nazwaPL: 'Wkrótce',
