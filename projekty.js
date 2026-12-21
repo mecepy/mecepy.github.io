@@ -24,23 +24,23 @@ window.PROJEKTY = [
     aktywny: true
   },
   {
-    nazwaPL: 'Vault',
-    nazwaEN: 'Vault',
+    nazwaPL: 'MECEPY VAULT',
+    nazwaEN: 'MECEPY VAULT',
     ikona: 'lock',
     link: 'https://mecepy.github.io/Vault/',
     aktywny: true
   },
   {
-    nazwaPL: 'Interaktywny Barman🍷',
-    nazwaEN: 'Powstaje ...',
-    ikona: 'wrench',
-    link: '',
-    aktywny: false
+    nazwaPL: 'MECEPY BAR',
+    nazwaEN: 'MECEPY BAR',
+    ikona: 'sparkles',
+    link: 'https://mecepy.github.io/bar/',
+    aktywny: true
   },
   {
     nazwaPL: 'Wkrótce',
     nazwaEN: 'Coming soon',
-    ikona: 'sparkles',
+    ikona: 'code',
     link: '',
     aktywny: false
   }
