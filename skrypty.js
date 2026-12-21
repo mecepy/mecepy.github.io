@@ -1,13 +1,79 @@
 (function () {
-  // === 1. IKONY SVG DO PROJEKTÓW ===
+  // === 1. IKONY SVG DO PROJEKTÓW (INTERAKTYWNE I ANIMOWANE) ===
   const ICONS = {
-    cards: `<svg viewBox="0 0 24 24"><rect x="5" y="3" width="11" height="16" rx="2"/><path d="M9 19h8a2 2 0 0 0 2-2V7"/><path d="M10.5 9.5c-.8-1-2.5-.5-2.5.8 0 1.4 2.5 2.7 2.5 2.7S13 11.7 13 10.3c0-1.3-1.7-1.8-2.5-.8Z"/></svg>`,
-    tools: `<svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="17" r="2"/></svg>`,
-    lock: `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
-    code: `<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
-    wrench: `<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.1-2.1 2.1-2.1Z"/></svg>`,
-    gamepad: `<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>`,
-    sparkles: `<svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/></svg>`
+    cards: `<svg viewBox="0 0 24 24">
+      <rect class="ico-cards-back" x="8" y="5" width="11" height="15" rx="2"/>
+      <g class="ico-cards-front">
+        <rect class="ico-cards-fill" x="4.5" y="3.5" width="11" height="15" rx="2"/>
+        <path class="ico-cards-heart" d="M10 9.6c-.7-.9-2.2-.4-2.2.7 0 1.2 2.2 2.4 2.2 2.4s2.2-1.2 2.2-2.4c0-1.1-1.5-1.6-2.2-.7Z"/>
+      </g>
+    </svg>`,
+
+    tools: `<svg viewBox="0 0 24 24">
+      <line x1="4" y1="7" x2="20" y2="7"/>
+      <circle class="ico-tools-k1" cx="9" cy="7" r="2"/>
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <circle class="ico-tools-k2" cx="15" cy="12" r="2"/>
+      <line x1="4" y1="17" x2="20" y2="17"/>
+      <circle class="ico-tools-k3" cx="10" cy="17" r="2"/>
+    </svg>`,
+
+    gamepad: `<svg viewBox="0 0 24 24">
+      <g class="ico-pad-body">
+        <rect x="2" y="6" width="20" height="12" rx="4"/>
+        <line x1="6" y1="12" x2="10" y2="12"/>
+        <line x1="8" y1="10" x2="8" y2="14"/>
+        <circle class="ico-pad-b1" cx="15.5" cy="10.8" r="1"/>
+        <circle class="ico-pad-b2" cx="18" cy="13.2" r="1"/>
+      </g>
+    </svg>`,
+
+    vault: `<svg viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <line x1="3" y1="8" x2="5.2" y2="8"/>
+      <line x1="3" y1="16" x2="5.2" y2="16"/>
+      <g class="ico-vault-wheel">
+        <circle cx="12.5" cy="12" r="4"/>
+        <line x1="12.5" y1="6.4" x2="12.5" y2="8.8"/>
+        <line x1="12.5" y1="15.2" x2="12.5" y2="17.6"/>
+        <line x1="6.9" y1="12" x2="9.3" y2="12"/>
+        <line x1="15.7" y1="12" x2="18.1" y2="12"/>
+      </g>
+      <circle class="ico-vault-core" cx="12.5" cy="12" r="1.2"/>
+    </svg>`,
+
+    cocktail: `<svg viewBox="0 0 24 24">
+      <g class="ico-cocktail-glass">
+        <path class="ico-cocktail-liquid" d="M7.6 7.8h8.8L12 13.1Z"/>
+        <path d="M5 4.5h14l-7 9-7-9Z"/>
+        <line x1="12" y1="13.5" x2="12" y2="20.5"/>
+        <line x1="8.5" y1="20.5" x2="15.5" y2="20.5"/>
+        <path class="ico-cocktail-garnish" d="M16.8 4.4a2.6 2.6 0 1 1 2 4.1"/>
+      </g>
+      <circle class="ico-cocktail-b1" cx="10.2" cy="6.2" r="0.75"/>
+      <circle class="ico-cocktail-b2" cx="13.5" cy="4.2" r="0.85"/>
+      <circle class="ico-cocktail-b3" cx="11.8" cy="2.6" r="0.65"/>
+    </svg>`,
+
+    lock: `<svg viewBox="0 0 24 24">
+      <path class="ico-lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      <rect x="5" y="11" width="14" height="10" rx="2"/>
+    </svg>`,
+
+    code: `<svg viewBox="0 0 24 24">
+      <polyline class="ico-code-l" points="8 6 2 12 8 18"/>
+      <polyline class="ico-code-r" points="16 18 22 12 16 6"/>
+      <line class="ico-code-slash" x1="13.8" y1="5" x2="10.2" y2="19"/>
+    </svg>`,
+
+    wrench: `<svg viewBox="0 0 24 24">
+      <path class="ico-wrench-body" d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.1 2.1-2.1-2.1 2.1-2.1Z"/>
+    </svg>`,
+
+    sparkles: `<svg viewBox="0 0 24 24">
+      <path class="ico-sparkle-1" d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/>
+      <path class="ico-sparkle-2" d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/>
+    </svg>`
   };
 
   // === 2. POWIADOMIENIE (TOAST) ===
@@ -65,11 +131,13 @@
     grid.innerHTML = '';
     window.PROJEKTY.forEach((item) => {
       const name = currentLang === 'en' ? (item.nazwaEN || item.nazwaPL) : item.nazwaPL;
-      const iconSvg = ICONS[item.ikona] || ICONS.lock;
+      const iconKey = ICONS[item.ikona] ? item.ikona : 'lock';
+      const iconSvg = ICONS[iconKey];
 
       if (item.aktywny && item.link) {
         const a = document.createElement('a');
         a.className = 'project-tile active';
+        a.dataset.icon = iconKey;
         a.href = item.link;
         a.innerHTML = `
           <span class="tile-icon">${iconSvg}</span>
@@ -80,6 +148,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'project-tile soon';
+        btn.dataset.icon = iconKey;
         const statusText = currentLang === 'en' ? 'In progress' : 'W przygotowaniu';
         btn.innerHTML = `
           <span class="tile-icon">${iconSvg}</span>
