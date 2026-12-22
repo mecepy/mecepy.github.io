@@ -1,5 +1,6 @@
-// LISTA PROJEKTÓW WYŚWIETLANYCH PO LEWEJ STRONIE
-// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'lock', 'wrench', 'sparkles', 'vault', 'cocktail'
+// LISTA PROJEKTÓW WYŚWIETLANYCH PO LEWEJ STRONIE (AUTO-ROZROST SIATKI)
+// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'arcade', 'lock', 'wrench', 'sparkles', 'vault', 'cocktail'
+// Uwaga: ostatni kafelek „W przygotowaniu” dodaje się automatycznie w skrypty.js — nie trzeba go tu wpisywać.
 
 window.PROJEKTY = [
   {
@@ -36,12 +37,17 @@ window.PROJEKTY = [
     ikona: 'cocktail',
     link: 'https://mecepy.github.io/bar/',
     aktywny: true
-  },
-  {
-    nazwaPL: 'Wkrótce',
-    nazwaEN: 'Coming soon',
-    ikona: 'code',
-    link: '',
-    aktywny: false
   }
+
+  // GOTOWY SZABLON POD PRZYSZŁĄ PODSTRONĘ GIER SOLO (odkomentuj, gdy powstanie folder /Gry/):
+  /*
+  ,
+  {
+    nazwaPL: 'Gry Solo',
+    nazwaEN: 'Solo Games',
+    ikona: 'arcade',
+    link: 'https://mecepy.github.io/Gry/',
+    aktywny: true
+  }
+  */
 ];
