@@ -45,5 +45,4 @@ window.PROJEKTY = [
     link: 'https://mecepy.github.io/Gry/',
     aktywny: true
   }
-  */
 ];
