@@ -40,7 +40,7 @@ window.PROJEKTY = [
   }
 
   // GOTOWY SZABLON POD PRZYSZŁĄ PODSTRONĘ GIER SOLO (odkomentuj, gdy powstanie folder /Gry/):
-  /*
+  
   ,
   {
     nazwaPL: 'Gry Solo',
