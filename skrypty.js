@@ -28,6 +28,17 @@
       </g>
     </svg>`,
 
+    arcade: `<svg viewBox="0 0 24 24">
+      <g class="ico-arcade-stick">
+        <line x1="9" y1="15" x2="9" y2="9.2"/>
+        <circle class="ico-arcade-ball" cx="9" cy="6.6" r="2.6"/>
+      </g>
+      <path class="ico-arcade-btn1" d="M13.6 15v-1.7a1.1 1.1 0 0 1 2.2 0V15"/>
+      <path class="ico-arcade-btn2" d="M17.1 15v-1.7a1.1 1.1 0 0 1 2.2 0V15"/>
+      <rect x="3" y="15" width="18" height="5" rx="2"/>
+      <circle class="ico-arcade-led" cx="6.2" cy="17.5" r="0.8"/>
+    </svg>`,
+
     vault: `<svg viewBox="0 0 24 24">
       <rect x="3" y="3" width="18" height="18" rx="3"/>
       <line x1="3" y1="8" x2="5.2" y2="8"/>
@@ -123,13 +134,24 @@
     btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
 
-  // === 4. RENDEROWANIE PROJEKTÓW Z projekty.js ===
+  // === 4. RENDEROWANIE PROJEKTÓW Z projekty.js (AUTO-ROZROST + 1 POLE „W PRZYGOTOWANIU”) ===
+  function isGenericPlaceholder(item) {
+    if (!item || item.aktywny || item.link) return false;
+    const pl = String(item.nazwaPL || '').trim().toLowerCase();
+    return pl === '' || pl === 'wkrótce' || pl === 'wkrotce' || pl === 'w przygotowaniu';
+  }
+
   function renderProjects() {
     const grid = document.getElementById('projectsGrid');
     if (!grid || !Array.isArray(window.PROJEKTY)) return;
 
     grid.innerHTML = '';
-    window.PROJEKTY.forEach((item) => {
+
+    // Pomijamy ewentualny stary, pusty ręczny wpis „Wkrótce”, bo zastępuje go automatyczny kafelek
+    const items = window.PROJEKTY.filter((item) => item && !isGenericPlaceholder(item));
+    const statusText = currentLang === 'en' ? 'In progress' : 'W przygotowaniu';
+
+    items.forEach((item) => {
       const name = currentLang === 'en' ? (item.nazwaEN || item.nazwaPL) : item.nazwaPL;
       const iconKey = ICONS[item.ikona] ? item.ikona : 'lock';
       const iconSvg = ICONS[iconKey];
@@ -149,11 +171,10 @@
         btn.type = 'button';
         btn.className = 'project-tile soon';
         btn.dataset.icon = iconKey;
-        const statusText = currentLang === 'en' ? 'In progress' : 'W przygotowaniu';
         btn.innerHTML = `
           <span class="tile-icon">${iconSvg}</span>
           <span class="tile-name">${name}</span>
-          ${item.nazwaPL !== 'Wkrótce' ? `<span class="tile-meta">${statusText}</span>` : ''}
+          <span class="tile-meta">${statusText}</span>
         `;
         btn.addEventListener('click', () => {
           showToast(t('Ten projekt jest obecnie w przygotowaniu.', 'This project is currently in progress.'));
@@ -161,6 +182,28 @@
         grid.appendChild(btn);
       }
     });
+
+    // Zawsze dokładnie 1 automatyczne pole „W przygotowaniu” domykające równo ostatni rząd (PC: 3 kol., mobile: 2 kol.)
+    const desktopSpan = 3 - (items.length % 3); // 1, 2 lub 3
+    const mobileSpan = 2 - (items.length % 2);  // 1 lub 2
+
+    const soonBtn = document.createElement('button');
+    soonBtn.type = 'button';
+    soonBtn.className = `project-tile soon soon-auto span-d-${desktopSpan} span-m-${mobileSpan}`;
+    soonBtn.dataset.icon = 'sparkles';
+    soonBtn.innerHTML = `
+      <span class="tile-icon">${ICONS.sparkles}</span>
+      <span class="tile-copy">
+        <span class="tile-name">${statusText}</span>
+        <span class="tile-meta">${t('Kolejne projekty w planach', 'More projects in the works')}</span>
+      </span>
+    `;
+    soonBtn.addEventListener('click', () => {
+      showToast(t('Kolejne projekty są już w planach — strona jest cały czas rozwijana!', 'More projects are already planned — the site is continuously growing!'));
+    });
+
+    grid.dataset.count = String(items.length);
+    grid.appendChild(soonBtn);
   }
 
   // === 5. KOPIOWANIE NICKU (na podstronie social.html) ===
