@@ -4,21 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#08090c" />
-  <title>MECEPY — Oficjalna strona | Projekty i narzędzia</title>
-  <meta name="description" content="MECEPY — oficjalna strona główna. Autorskie projekty, narzędzia imprezowe, karcianka oraz pomysły zebrane w jednym miejscu." />
+  <title>MECEPY — Oficjalna strona | Gry, projekty i narzędzia</title>
+  <meta name="description" content="MECEPY — oficjalna strona główna. Autorskie projekty, gry przeglądarkowe, karcianka, narzędzia imprezowe oraz pomysły zebrane w jednym miejscu." />
   <meta name="author" content="Mecepy" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://mecepy.github.io/" />
 
   <!-- Podgląd linku na Discordzie, Messengerze i komunikatorach (Open Graph) -->
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pl_PL" />
   <meta property="og:site_name" content="MECEPY" />
   <meta property="og:url" content="https://mecepy.github.io/" />
-  <meta property="og:title" content="MECEPY — Projekty i narzędzia" />
-  <meta property="og:description" content="MECEPY — oficjalna strona główna. Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu." />
+  <meta property="og:title" content="MECEPY — Gry, projekty i narzędzia" />
+  <meta property="og:description" content="MECEPY — oficjalna strona główna. Autorskie projekty, gry przeglądarkowe, karcianka i narzędzia zebrane w jednym miejscu." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="MECEPY — Projekty i narzędzia" />
-  <meta name="twitter:description" content="MECEPY — oficjalna strona główna. Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu." />
+  <meta name="twitter:title" content="MECEPY — Gry, projekty i narzędzia" />
+  <meta name="twitter:description" content="MECEPY — oficjalna strona główna. Autorskie projekty, gry przeglądarkowe, karcianka i narzędzia zebrane w jednym miejscu." />
 
   <!-- Dane strukturalne dla wyszukiwarki Google (niewidoczne na stronie) -->
   <script type="application/ld+json">
@@ -28,7 +29,8 @@
     "name": "MECEPY",
     "alternateName": ["Mecepy", "mecepy.github.io"],
     "url": "https://mecepy.github.io/",
-    "description": "Oficjalna strona Mecepy — autorskie projekty, narzędzia i karcianka.",
+    "description": "Oficjalna strona Mecepy — autorskie projekty, gry przeglądarkowe, narzędzia imprezowe i karcianka.",
+    "inLanguage": ["pl", "en"],
     "author": {
       "@type": "Person",
       "name": "Mecepy",
@@ -43,8 +45,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
-  <link rel="stylesheet" href="motywy.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="motywy.css?v=3" />
+
+  <!-- Analityka Umami -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="97699ece-fd6c-44ae-8c23-885b6ebbea28"></script>
 </head>
 <body>
   <!-- Lekki komunikat wyłącznie przy całkowicie wyłączonym JavaScript w przeglądarce -->
@@ -99,8 +104,8 @@
     <div class="mecepy-noscript-banner" role="alertdialog" aria-modal="true">
       <div class="mecepy-noscript-box">
         <h2>Włącz JavaScript, aby korzystać ze strony MECEPY</h2>
-        <p>Twoja przeglądarka ma całkowicie wyłączony JavaScript. Strona nie zawiera reklam, ale skrypty są potrzebne do wyświetlenia projektów, zegara, pogody oraz regulaminu.</p>
-        <a href="">Odśwież stronę</a>
+        <p>Twoja przeglądarka ma całkowicie wyłączony JavaScript. Strona nie zawiera reklam, ale skrypty są potrzebne do wyświetlenia projektów, gier, zegara, pogody oraz regulaminu.</p>
+        <a href="./">Odśwież stronę</a>
       </div>
     </div>
   </noscript>
@@ -118,7 +123,7 @@
   <div class="page-wrap">
     <header class="site-header">
       <h1 class="site-title">MECEPY</h1>
-      <p class="site-subtitle" data-pl="Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu." data-en="My projects, custom tools, and ideas gathered in one place.">Moje projekty, autorskie narzędzia i pomysły zebrane w jednym miejscu.</p>
+      <p class="site-subtitle" data-pl="Moje projekty, gry przeglądarkowe, autorskie narzędzia i pomysły zebrane w jednym miejscu." data-en="My projects, browser games, custom tools, and ideas gathered in one place.">Moje projekty, gry przeglądarkowe, autorskie narzędzia i pomysły zebrane w jednym miejscu.</p>
     </header>
 
     <!-- KAFLE STATUSU: ZEGAR, POGODA, LICZNIK ODWIEDZIN -->
@@ -278,10 +283,10 @@
 
   <script data-goatcounter="https://mecepy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
-  <script src="projekty.js?v=2" defer></script>
-  <script src="skrypty.js?v=2" defer></script>
-  <script src="motywy.js?v=2" defer></script>
-  <script src="licencja.js?v=2" defer></script>
-  <script src="regulamin.js?v=2" defer></script>
+  <script src="projekty.js?v=3" defer></script>
+  <script src="skrypty.js?v=3" defer></script>
+  <script src="motywy.js?v=3" defer></script>
+  <script src="licencja.js?v=3" defer></script>
+  <script src="regulamin.js?v=3" defer></script>
 </body>
 </html>
