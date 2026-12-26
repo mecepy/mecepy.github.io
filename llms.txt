@@ -1,0 +1,16 @@
+# MECEPY
+
+> Oficjalna strona Mecepy: gry przeglądarkowe, narzędzia i autorskie projekty (PL/EN).
+
+## Projekty
+- [Karcianka](https://mecepy.github.io/Karty/): imprezowa gra „Prawda czy Wyzwanie”
+- [Narzędzia](https://mecepy.github.io/Narzedzia/): losowania, drużyny, wyniki, playlisty
+- [Studio Komend MC](https://mecepy.github.io/MC/): generator komend do Minecraft Java
+- [MECEPY VAULT](https://mecepy.github.io/Vault/): symulator ekonomii bez prawdziwych pieniędzy
+- [MECEPY BAR](https://mecepy.github.io/bar/): przepisy i kreator drinków
+- [Gry Solo](https://mecepy.github.io/Gry/): jednoosobowe gry w przeglądarce
+
+## Informacje
+- [O mnie](https://mecepy.github.io/o-mnie.html)
+- [Media społecznościowe](https://mecepy.github.io/social.html)
+- [Kalendarz świąt](https://mecepy.github.io/kalendarz.html)
