@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mecepy.github.io/sitemap.xml
