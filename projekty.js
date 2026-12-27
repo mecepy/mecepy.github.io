@@ -1,5 +1,5 @@
 // LISTA PROJEKTÓW WYŚWIETLANYCH PO LEWEJ STRONIE (AUTO-ROZROST SIATKI)
-// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'arcade', 'lock', 'wrench', 'sparkles', 'vault', 'cocktail'
+// Dostępne ikony: 'cards', 'tools', 'code', 'gamepad', 'arcade', 'lock', 'wrench', 'sparkles', 'vault', 'cocktail', 'flipper'
 // Uwaga: ostatni kafelek „W przygotowaniu” dodaje się automatycznie w skrypty.js — nie trzeba go tu wpisywać.
 
 window.PROJEKTY = [
@@ -48,7 +48,7 @@ window.PROJEKTY = [
   {
     nazwaPL: 'Generator BadUSB',
     nazwaEN: 'BadUSB Generator',
-    ikona: 'code',
+    ikona: 'flipper',
     link: 'https://mecepy.github.io/BadUSB/',
     aktywny: true
   }
