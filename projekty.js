@@ -44,5 +44,12 @@ window.PROJEKTY = [
     ikona: 'arcade',
     link: 'https://mecepy.github.io/Gry/',
     aktywny: true
+  },
+  {
+    nazwaPL: 'Generator BadUSB',
+    nazwaEN: 'BadUSB Generator',
+    ikona: 'code',
+    link: 'https://mecepy.github.io/BadUSB/',
+    aktywny: true
   }
 ];
