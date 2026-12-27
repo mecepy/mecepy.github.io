@@ -66,6 +66,21 @@
       <circle class="ico-cocktail-b3" cx="11.8" cy="2.6" r="0.65"/>
     </svg>`,
 
+    flipper: `<svg viewBox="0 0 24 24">
+      <path class="ico-flipper-w1" d="M9.4 4.6Q12 2.9 14.6 4.6"/>
+      <path class="ico-flipper-w2" d="M7.3 2.7Q12 .2 16.7 2.7"/>
+      <g class="ico-flipper-body">
+        <rect x="2" y="6.8" width="20" height="10.8" rx="2.8"/>
+        <circle class="ico-flipper-led" cx="3.85" cy="9.4" r="0.7"/>
+        <rect class="ico-flipper-screen-bg" x="5.7" y="8.9" width="8" height="6.6" rx="1"/>
+        <rect x="5.7" y="8.9" width="8" height="6.6" rx="1"/>
+        <polyline class="ico-flipper-cursor" points="7.3 10.9 8.9 12.2 7.3 13.5"/>
+        <line class="ico-flipper-dash" x1="10" y1="13.4" x2="12.1" y2="13.4"/>
+        <circle class="ico-flipper-dpad" cx="17.85" cy="12.2" r="2.25"/>
+        <circle class="ico-flipper-ok" cx="17.85" cy="12.2" r="0.8"/>
+      </g>
+    </svg>`,
+
     lock: `<svg viewBox="0 0 24 24">
       <path class="ico-lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/>
       <rect x="5" y="11" width="14" height="10" rx="2"/>
